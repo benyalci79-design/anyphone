@@ -1,0 +1,414 @@
+﻿==========================================================
+  ANYPHONE KURULUM KILAVUZU
+  İki telefon arasında ekran paylaşımı ve kontrol
+==========================================================
+
+Bu kılavuz, iki uygulamanın iki telefona nasıl kurulacağını
+ve ilk ayarlarının nasıl yapılacağını anlatır.
+
+Bilgisayar gerekmez. İnternet gerekmez.
+İki telefonun aynı Wi-Fi ağında olması yeterlidir.
+
+
+----------------------------------------------------------
+1. NE KURACAĞIZ?
+----------------------------------------------------------
+
+İki ayrı uygulama var:
+
+  AnyPhone.apk            (yaklaşık 2,7 MB)
+      Kurulacak telefon : ESKİ TELEFON (izlenecek telefon)
+      Görevi            : Ekranı yayınlar, gelen dokunmaları
+                          ve tuş komutlarını uygular.
+
+  AnyPhoneIzleyici.apk    (yaklaşık 1,4 MB)
+      Kurulacak telefon : YENİ TELEFON (izleyen telefon)
+      Görevi            : Eski telefonun ekranını gösterir,
+                          dokunma ve tuşları ona gönderir.
+
+İki uygulama da aynı Wi-Fi ağındaki cihazları bulur.
+Arada bilgisayar, sunucu veya internet yoktur.
+
+
+----------------------------------------------------------
+2. GEREKSİNİMLER
+----------------------------------------------------------
+
+  - Her iki telefonda Android 8.0 veya üstü
+  - İki telefon aynı Wi-Fi ağında
+  - Modemde "istemci izolasyonu" (AP isolation) kapalı
+    (misafir ağları bunu genelde açık tutar)
+  - Telefonlarda yeterli boş alan (10 MB yeterli)
+
+
+----------------------------------------------------------
+3. APK DOSYALARINI TELEFONA AKTARMA
+----------------------------------------------------------
+
+APK dosyaları bilgisayarda şu konumda:
+
+  C:\Users\YLCBAYRAM\Desktop\AnyPhone.apk
+  C:\Users\YLCBAYRAM\Desktop\AnyPhoneIzleyici.apk
+
+Aşağıdaki yöntemlerden birini seç.
+
+
+3.1  USB-C FLASH BELLEK İLE  (bilgisayar gerekir, en kolay)
+
+  1. USB-C belleği bilgisayara tak.
+  2. İki APK dosyasını belleğin kök dizinine kopyala.
+  3. Belleği güvenli çıkar.
+  4. Belleği telefona tak.
+  5. Telefonda bildirim panelini indir.
+     "USB depolama" veya "Yeni aygıt bağlandı" bildirimi
+     görünmeli. Görünmüyorsa:
+       Ayarlar - Depolama - USB sürücü
+     Bazı Xiaomi modellerinde önce şunu açmak gerekir:
+       Ayarlar - Ek ayarlar - USB OTG
+  6. Dosyalar uygulamasını aç.
+  7. Kenar menüde USB belleğin adını gör (SanDisk, USB
+     sürücü vb.) ve içine gir.
+  8. APK dosyasına dokun ve kur.
+
+  NOT: Bellek FAT32 veya exFAT biçiminde olmalı.
+       NTFS biçimli bellek bazı telefonlarda görünmez.
+
+
+3.2  USB KABLO İLE  (bilgisayara bağlıyken)
+
+  1. Telefonu USB ile bilgisayara bağla.
+  2. Telefondaki "USB ile şarj ediliyor" bildirimine dokun
+     ve "Dosya transferi" (MTP) seç.
+  3. Bilgisayarda: Bu Bilgisayar - telefonun adı -
+     Dahili depolama - Download klasörü.
+  4. APK dosyalarını bu klasöre kopyala.
+  5. Telefonda: Dosyalar - İndirilenler - APK - Yükle.
+
+
+3.3  TELEGRAM VEYA GOOGLE DRIVE İLE
+
+  Telegram:
+     Dosyayı kendine mesaj olarak gönder, telefondan indir.
+
+  Google Drive:
+     Bilgisayardan Drive'a yükle, telefondan indir.
+
+  NOT: WhatsApp APK dosyalarını engeller, kullanma.
+
+
+----------------------------------------------------------
+4. HOST TELEFON KURULUMU  (eski telefon)
+----------------------------------------------------------
+
+Bu bölümün tamamını ESKİ telefonda yap.
+
+
+4.1  UYGULAMAYI KUR
+
+  1. AnyPhone.apk dosyasına dokun.
+  2. "Yükle" düğmesine bas.
+
+   Kurulum sırasında çıkabilecek uyarılar:
+
+   - "Bilinmeyen kaynaklara izin verilmiyor"
+       Ayarlar'a git ve izni ver, sonra geri dön.
+
+   - "Play Protect uygulamayı engelledi" veya
+     "Bilinmeyen geliştirici"
+       "Ayrıntılar" - "Yine de yükle" seç.
+
+   - Xiaomi "Yükle" onayı isterse onayla.
+
+  3. Kurulum bitince "Aç" düğmesine bas.
+     Çekmecede "AnyPhone" simgesi görünür.
+
+
+4.2  ÜÇ İZNİ VER
+
+  Uygulama açıldığında ekranda düğmeler var. Sırayla:
+
+
+  (1) Erişilebilirlik iznini ver
+
+      Bu düğmeye bas. Açılan listede
+      "AnyPhone Uzaktan Kontrol" seçeneğini bul ve aç.
+
+      Bu izin olmadan ekranı görürsün ama
+      dokunamazsın.
+
+      Geri dönmek için telefonun geri tuşunu kullan.
+
+
+  (2) Pil optimizasyonundan çıkar
+
+      Bu düğmeye bas ve çıkan pencerede izin ver.
+
+      Bu izin olmadan sistem uygulamayı arka planda
+      kapatır ve bağlantı kopar.
+
+
+  (3) Otomatik başlatma izni (ekran üstü)
+
+      Bu düğmeye bas, açılan sayfada izni aç.
+
+      Bu izin, telefon yeniden başladığında uygulamanın
+      kendi kendine başlaması için gerekir.
+
+
+4.3  XIAOMI / REDMI / POCO İSE İKİ AYAR DAHA
+
+  Telefon Xiaomi, Redmi veya Poco değilse bu bölümü atla.
+
+  (1) Otomatik başlatma
+
+      Ayarlar - Uygulamalar - AnyPhone -
+      Otomatik başlatma  -->  AÇIK
+
+  (2) Arka planda pencere açma
+
+      Ayarlar - Uygulamalar - AnyPhone -
+      "Diğer izinler" - "Arka planda çalışırken yeni
+      pencereler açın"  -->  HER ZAMAN İZİN VER
+
+      Bu izin kapalıysa sistem, uygulamanın arka plandan
+      ekran açmasını engeller.
+
+
+4.4  UYGULAMA AYARLARINI KONTROL ET
+
+  Uygulamanın ana ekranındaki alanlar:
+
+  Sunucu adresi        : BOŞ BIRAK
+  Oda                  : home
+  PIN                  : 482913
+  Ekranı açık tut      : İŞARETLİ
+  Simgeyi gizle        : İŞARETLİ
+
+  "Kaydet" düğmesine bas.
+
+  NOT: Sunucu adresi alanı boşsa uygulama sadece telefonun
+       kendi içindeki sunucuyu çalıştırır. Bilgisayar
+       kullanmayacaksan bu alan boş kalmalı.
+
+
+4.5  YAYINI BAŞLAT
+
+  1. "Ekran iznini ver ve başlat" düğmesine bas.
+  2. Android şunu sorar:
+       "AnyPhone ile kayıt veya yayınlama başlatılsın mı?"
+  3. "Şimdi başlat" düğmesine bas.
+
+  Yayın başlar. Bu noktadan sonra:
+  - Bildirim görünmez (gizli mod).
+  - Uygulama simgesi kendiliğinden gizlenir.
+  - Telefon aynı ağdaki izleyicilere açık olur.
+
+
+4.6  SİMGE HAKKINDA
+
+  Simge, ayarları yapabilmen için kurulumda görünür.
+  Yayın başlayınca kendiliğinden gizlenir.
+
+  Simgeyi tekrar görmek istersen (uygulamayı açmadan önce):
+      Uygulama içindeki "Simgeyi geri getir" düğmesi.
+
+  Simge gizlendikten sonra uygulamayı açmanın yolları:
+      a) Bilgisayara bağlayıp şu komutu çalıştır:
+             adb shell pm enable com.ylc.anyphone/.LauncherAlias
+      b) Uygulamayı kaldırıp yeniden kur.
+         (İzinleri tekrar vermen gerekir.)
+
+
+----------------------------------------------------------
+5. İZLEYİCİ TELEFON KURULUMU  (yeni telefon)
+----------------------------------------------------------
+
+Bu bölümün tamamını YENİ telefonda yap.
+
+
+5.1  UYGULAMAYI KUR
+
+  1. AnyPhoneIzleyici.apk dosyasına dokun.
+  2. "Yükle" düğmesine bas.
+  3. Kurulum bitince "Aç" düğmesine bas.
+
+  Aynı uyarılar burada da çıkabilir; yukarıdaki gibi
+  "Yine de yükle" seç.
+
+
+5.2  BAĞLAN
+
+  Uygulama açılınca aynı Wi-Fi ağındaki host telefonu
+  kendi kendine arar.
+
+  Birkaç saniye içinde ekranda şuna benzer bir düğme
+  görünür:
+
+      📱 192.168.1.37:8787   (bağlan)
+
+  Bu düğmeye dokun. Görüntü 1-2 saniye içinde gelir.
+
+  Düğme görünmezse elle gir:
+
+      Host IP : 192.168.1.37:8787
+      PIN     : 482913
+
+  Sonra "Bağlan" düğmesine bas.
+
+  Host telefonun IP adresini nereden bulursun:
+      Eski telefonda: Ayarlar - Wi-Fi - bağlı ağ -
+      "IP adresi"
+
+
+5.3  KULLANIM
+
+  Ekrana dokunmak : Host telefonda dokunma
+  Parmağı sürüklemek : Host telefonda kaydırma
+
+  Alt bardaki düğmeler:
+
+      ◀   Geri tuşu
+      ●   Ana ekran
+      ▣   Son uygulamalar
+      ≡   Bildirim paneli
+      ⌨   Metin gönder
+      ⛓   Bağlantı panelini aç / kapat
+
+
+----------------------------------------------------------
+6. AĞ AYARLARI
+----------------------------------------------------------
+
+İki telefon aynı Wi-Fi ağında olmalıdır.
+
+Çalışmıyorsa ilk kontrol edilecek şey modem ayarıdır:
+
+  "İstemci izolasyonu" veya "AP isolation" KAPALI olmalı.
+
+  Misafir ağı (guest network) kullanıyorsan bu ayar
+  genelde açıktır ve cihazlar birbirini görmez.
+  Normal ağa bağlan.
+
+  İnternet gerekmez. Hotspot da kullanılabilir:
+  Eski telefonda hotspot aç, yeni telefon ona bağlansın.
+
+
+----------------------------------------------------------
+7. SORUN GİDERME
+----------------------------------------------------------
+
+İZLEYİCİ HOST'U BULAMIYOR
+  - IP adresini elle gir.
+  - Modemde istemci izolasyonunu kapat.
+  - İki telefonun aynı Wi-Fi'da olduğunu kontrol et.
+
+"PIN HATALI" DİYOR
+  - İki tarafta da aynı PIN olmalı: 482913
+  - Eski telefonda PIN alanını kontrol et.
+
+GÖRÜNTÜ GELMİYOR
+  - Eski telefonda yayın başlamamış olabilir.
+  - AnyPhone uygulamasını aç, "Ekran iznini ver ve
+    başlat" düğmesine bas.
+
+GÖRÜNTÜ SİYAH
+  - Eski telefonun ekranı kapalı veya kilitli.
+  - Ekranı aç, uyku süresini uzat.
+  - "Ekranı açık tut" ayarı işaretli olsun.
+
+DOKUNMA ÇALIŞMIYOR
+  - Eski telefonda erişilebilirlik izni kapalı.
+  - Ayarlar - Erişilebilirlik - AnyPhone - kapat, tekrar aç.
+
+UYGULAMA SİMGESİ YOK
+  - Simge gizlenmiş. Bilgisayara bağlayıp şu komutu çalıştır:
+        adb shell pm enable com.ylc.anyphone/.LauncherAlias
+  - Ya da uygulamayı kaldırıp yeniden kur.
+    İzinleri tekrar vermen gerekir.
+
+YENİDEN BAŞLATINCA KENDİSİ BAŞLAMADI
+  - Telefonun kilidini bir kez açman gerekir.
+  - Xiaomi'de "Otomatik başlatma" ve "Arka planda pencere"
+    izinlerinin açık olduğunu kontrol et.
+
+BAĞLANTI KOPUYOR
+  - Eski telefonda pil optimizasyonu muafiyeti ver.
+  - Telefonu son uygulamalar ekranında kilitle.
+
+
+----------------------------------------------------------
+8. BİLMEN GEREKENLER
+----------------------------------------------------------
+
+- Ekran kapalıyken görüntü siyah olur.
+  Telefonu şarjda tutmak ve ekranı açık bırakmak en
+  pratik kullanımdır.
+
+- Sürükleme gecikmelidir. Parmak kalkınca uygulanır.
+
+- Netflix gibi DRM korumalı uygulamalar siyah görünür.
+
+- Aynı anda tek izleyici bağlanabilir.
+
+- iPhone host olarak kullanılamaz (ekran yayınlayamaz).
+
+- Farklı ağlardan bağlanmak için bilgisayarda çalışan
+  sunucu modu gerekir; bu kılavuzun kapsamı dışındadır.
+
+
+----------------------------------------------------------
+9. GÜVENLİK
+----------------------------------------------------------
+
+- Varsayılan PIN 482913'tür. Aynı ağdaki biri tahmin
+  edebilir; istersen değiştir.
+  Değiştirmek için: eski telefonda PIN alanına yeni değeri
+  yaz, yeni telefonda da aynısını gir.
+
+- Yayın trafiği yerel ağda şifresiz gider.
+  Ortak veya umumi ağlarda kullanma.
+
+- Sadece kendi cihazlarında kullan.
+
+
+----------------------------------------------------------
+10. KALDIRMA
+----------------------------------------------------------
+
+Eski telefon:
+  Ayarlar - Uygulamalar - AnyPhone - Kaldır
+
+Yeni telefon:
+  Ayarlar - Uygulamalar - AnyPhone İzleyici - Kaldır
+
+Erişilebilirlik servisi kaydı uygulama kaldırılınca
+otomatik olarak düşer.
+
+Ağda açık kalan bir port veya ayar yoktur; port yalnızca
+uygulama çalışırken açıktır.
+
+
+----------------------------------------------------------
+11. KISA ÖZET (ezber kartı)
+----------------------------------------------------------
+
+ESKİ TELEFON
+  1. AnyPhone.apk kur
+  2. Erişilebilirlik izni ver
+  3. Pil muafiyeti ver
+  4. Ekran üstü izni ver
+  5. Xiaomi ise otomatik başlatma + arka plan penceresi
+  6. "Ekran iznini ver ve başlat"
+
+YENİ TELEFON
+  1. AnyPhoneIzleyici.apk kur
+  2. Uygulamayı aç
+  3. Bulunan cihaza dokun (veya IP + PIN gir)
+  4. İzle
+
+PIN: 482913
+Oda: home
+
+==========================================================
+  Son güncelleme: 30.11.2026
+==========================================================

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AnyPhone</string>
+    <string name="accessibility_label">AnyPhone Uzaktan Kontrol</string>
+    <string name="accessibility_description">Baska bir telefondan gelen dokunma, kaydirma ve metin girislerini bu cihaza uygular. Sadece kendi cihazinizda kullanin.</string>
+</resources>

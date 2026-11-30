@@ -1,0 +1,17 @@
+﻿<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>AnyPhone ortam kontrolÃ¼</title></head>
+<body>
+<pre id="out">kontrol ediliyorâ€¦</pre>
+<script>
+  const lines = [
+    'secureContext: ' + window.isSecureContext,
+    'VideoDecoder: ' + ('VideoDecoder' in window),
+    'MediaSource: ' + ('MediaSource' in window),
+    'origin: ' + location.origin,
+  ];
+  lines.forEach(l => console.log('CHECK ' + l));
+</script>
+</body>
+</html>
+

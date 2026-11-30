@@ -1,0 +1,30 @@
+# Node
+server/node_modules/
+npm-debug.log*
+
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/viewer/build/
+android/local.properties
+*.iml
+.idea/
+
+# Yerel sertifikalar (ozel anahtar icerir) — server/gen-cert.ps1 ile uretilir
+server/certs/
+
+# Buyuk ikili dosyalar
+tools/cloudflared.exe
+
+# Gecici test dosyalari
+_*.xml
+_*.png
+_*.log
+_chrome-profile*/
+_cc*/
+*.tmp
+
+# OS
+.DS_Store
+Thumbs.db

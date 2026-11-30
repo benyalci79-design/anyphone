@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b0f14">
+<title>AnyPhone — Uzaktan Ekran</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="bar">
+    <div id="status" class="pill pill-off">bağlı değil</div>
+    <div id="stats" class="stats"></div>
+    <button id="btn-connect" class="btn btn-primary">Bağlan</button>
+  </header>
+
+  <main id="stage">
+    <canvas id="screen" width="720" height="1280"></canvas>
+    <div id="placeholder">
+      <div class="ph-title">Ekran bekleniyor</div>
+      <div class="ph-sub">Hedef telefonda host uygulaması çalışmıyor ya da ekran izni verilmedi.</div>
+    </div>
+  </main>
+
+  <footer id="controls">
+    <button class="btn" data-key="back" title="Geri">◀ Geri</button>
+    <button class="btn" data-key="home" title="Ana ekran">● Ana</button>
+    <button class="btn" data-key="recents" title="Son uygulamalar">▣ Son</button>
+    <button class="btn" data-key="notifications" title="Bildirimler">≡ Bildirim</button>
+    <button class="btn" data-key="wake" title="Ekranı uyandır">☀ Uyandır</button>
+    <button class="btn" id="btn-unlock" title="Kilidi aç (USB/adb üzerinden)">🔓 Kilit</button>
+    <button class="btn" id="btn-text" title="Metin gönder">⌨ Metin</button>
+    <button class="btn" id="btn-full" title="Tam ekran">⛶</button>
+  </footer>
+
+  <div id="connect-panel" class="panel">
+    <h1>AnyPhone</h1>
+    <p class="muted">Eski telefonun ekranına bağlan.</p>
+    <label>Sunucu
+      <input id="in-server" type="text" spellcheck="false" placeholder="192.168.1.20:8787">
+    </label>
+    <label>Oda
+      <input id="in-room" type="text" spellcheck="false" value="home">
+    </label>
+    <label>PIN
+      <input id="in-pin" type="password" inputmode="numeric" placeholder="******">
+    </label>
+    <button id="btn-go" class="btn btn-primary btn-block">Bağlan</button>
+    <p id="connect-error" class="error"></p>
+    <p class="muted small">Sunucu adresi boş bırakılırsa bu sayfanın açıldığı adres kullanılır.</p>
+  </div>
+</div>
+<script src="viewer.js"></script>
+</body>
+</html>
