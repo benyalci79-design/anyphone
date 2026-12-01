@@ -428,3 +428,28 @@ Oda: home
 ==========================================================
   Son güncelleme: 30.11.2026
 ==========================================================
+
+
+----------------------------------------------------------
+12. GUNCELLEME
+----------------------------------------------------------
+
+Uygulama kendi kendine guncellenir.
+
+  - Her acilista GitHub'daki surum dosyasi kontrol edilir.
+  - Yeni surum varsa "Guncelleme gerekli" ekrani acilir;
+    guncelleme yapilmadan ayarlara girilemez.
+  - Ekranda indirme cubugu ilerler, bitince Android'in kurulum
+    ekrani acilir -> "Guncelle" / "Yukle" ye bas.
+  - Hedef cihazda APK arka planda indirilir; indirme bitince
+    bir sonraki acilista kurulum ekrani hemen cikar.
+
+  Bir kez izin vermen gerekir:
+      Ayarlar - Uygulamalar - AnyPhone - Ozel izinler -
+      "Bilinmeyen uygulamalari yukle"  -->  IZIN VER
+
+  Internet yoksa surum kontrolu sessizce atlanir ve uygulama
+  normal acilir (yerel agda calismaya devam eder).
+
+  Surum numarasini elle artirmana gerek yok; her push'ta
+  otomatik artar.
