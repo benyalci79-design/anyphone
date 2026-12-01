@@ -105,6 +105,19 @@ alanı boşsa uygulama tamamen telefon içi modda çalışır.
 - Not: depo **özel** olduğu için Release/artifact indirmeleri GitHub oturumu ister; uygulama içi
   otomatik güncelleme için herkese açık bir adres (public repo, kendi sunucun veya bir dosya deposu) gerekir.
 
+### Uygulama içi güncelleme
+
+Depo **public** olduğunda güncelleme tamamen otomatiktir:
+
+- Host uygulaması açılışta `version.json`'u okur (`raw.githubusercontent.com`).
+- Yeni `versionCode` varsa **güncelleme ekranı** açılır: sürüm karşılaştırması, indirme çubuğu,
+  ardından Android kurulum ekranı. Güncelleme yapılmadan ayar ekranına girilemez.
+- Hedef cihazda APK **arka planda indirilir** (servis başlarken); kurulum onayı kullanıcıya aittir —
+  Android, APK kurulumunu uygulamaya bırakmaz.
+- Bir kez **"Bilinmeyen kaynaklardan yükleme"** izni verilmelidir
+  (Ayarlar → Uygulamalar → AnyPhone → Özel izinler).
+- İnternet yoksa sürüm kontrolü sessizce atlanır ve uygulama normal açılır.
+
 ## Lisans
 
 Kişisel kullanım için geliştirilmiş bir araçtır. Yalnızca kendi cihazlarında kullan.

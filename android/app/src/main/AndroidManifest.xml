@@ -10,6 +10,7 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:allowBackup="false"
@@ -25,6 +26,19 @@
             android:excludeFromRecents="true"
             android:exported="true"
             android:launchMode="singleTop" />
+
+        <!-- Zorunlu guncelleme ekrani -->
+        <activity
+            android:name=".UpdateActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme" />
+
+        <!-- Indirilen APK'yi kurulum ekranina paylasan saglayici -->
+        <provider
+            android:name=".ApkProvider"
+            android:authorities="com.ylc.anyphone.apk"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
         <!-- Acilista gorunmez tetikleyici: ayar ekrani gostermez, sadece sistem izin diyalogunu acar -->
         <activity

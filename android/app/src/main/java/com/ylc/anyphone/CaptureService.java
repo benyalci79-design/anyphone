@@ -199,6 +199,9 @@ public final class CaptureService extends Service
 
             running = true;
 
+            // Hedef cihazda guncellemeyi arka planda indir (kurulum kullaniciya sorulur).
+            checkForUpdatesInBackground();
+
             // Telefonun kendi icindeki sunucu: izleyici uygulama dogrudan buna baglanir.
             startLocalServer();
 
@@ -245,6 +248,32 @@ public final class CaptureService extends Service
                     Notifications.buildService(this, Prefs.room(this), viewerOnline));
         } catch (RuntimeException ignored) {
             // bildirim izni yoksa sorun degil
+        }
+    }
+
+    /** Guncelleme varsa APK'yi arka planda indirir; kurulum kullaniciya sorulur. */
+    private void checkForUpdatesInBackground() {
+        try {
+            Updater.check(remote -> {
+                if (remote == null) return;
+                if (remote.code <= Updater.installedVersionCode(this)) return;
+                java.io.File apk = ApkProvider.apkFile(this);
+                if (apk.exists() && apk.length() > 1024 * 1024) return;
+                Log.i(TAG, "guncelleme bulundu: " + remote.name + " - arka planda indiriliyor");
+                Updater.download(this, remote.apkUrl, new Updater.DownloadCallback() {
+                    @Override public void onProgress(int percent) { }
+
+                    @Override public void onDone(java.io.File file) {
+                        Log.i(TAG, "guncelleme indirildi: " + file.length() + " bayt");
+                    }
+
+                    @Override public void onError(String message) {
+                        Log.w(TAG, "guncelleme indirilemedi: " + message);
+                    }
+                });
+            });
+        } catch (Exception e) {
+            Log.w(TAG, "guncelleme kontrolu: " + e.getMessage());
         }
     }
 

@@ -50,14 +50,25 @@ public class SetupActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Ayarlar ekrani sifre ile korunur; sifre yoksa ilk calistirmada belirlenir.
-        ParentAuth.authenticate(this, ok -> {
-            if (!ok) {
+        // Once guncelleme kontrolu: yeni surum varsa ayar ekranina girilmez.
+        Updater.check(remote -> runOnUiThread(() -> {
+            if (remote != null && remote.code > Updater.installedVersionCode(this)) {
+                Intent i = new Intent(this, UpdateActivity.class);
+                i.putExtra("apkUrl", remote.apkUrl);
+                i.putExtra("newName", remote.name);
+                startActivity(i);
                 finish();
                 return;
             }
-            startUi();
-        });
+            // Ayarlar ekrani sifre ile korunur; sifre yoksa ilk calistirmada belirlenir.
+            ParentAuth.authenticate(this, ok -> {
+                if (!ok) {
+                    finish();
+                    return;
+                }
+                startUi();
+            });
+        }));
     }
 
     private void startUi() {
