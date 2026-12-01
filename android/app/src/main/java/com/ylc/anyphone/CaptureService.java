@@ -45,16 +45,34 @@ public final class CaptureService extends Service
     /** Aktif yerel sunucu (uyari gondermek icin statik erisim). */
     private static volatile LocalWsServer CURRENT_SERVER;
 
+    /** Aktif relay baglantisi (uzak izleyici icin). */
+    private static volatile RelayClient CURRENT_RELAY;
+
     /** Bagli izleyiciye uyari gonderir; izleyici yoksa false doner. */
     public static boolean sendAlert(String message) {
+        boolean sent = false;
         LocalWsServer s = CURRENT_SERVER;
-        if (s == null || !s.hasViewer()) return false;
-        try {
-            s.sendAlert(message);
-            return true;
-        } catch (Exception e) {
-            return false;
+        if (s != null && s.hasViewer()) {
+            try {
+                s.sendAlert(message);
+                sent = true;
+            } catch (Exception ignored) {
+                // yoksay
+            }
         }
+        RelayClient r = CURRENT_RELAY;
+        if (r != null) {
+            try {
+                org.json.JSONObject o = new org.json.JSONObject();
+                o.put("type", "alert");
+                o.put("message", message);
+                r.sendRaw(o.toString());
+                sent = true;
+            } catch (Exception ignored) {
+                // yoksay
+            }
+        }
+        return sent;
     }
 
     /** Ekran izni penceresinin otomatik onaylanmasi icin kisa sureli pencere. */
@@ -236,6 +254,7 @@ public final class CaptureService extends Service
             String server = Prefs.server(this);
             if (server != null && !server.trim().isEmpty()) {
                 relay = new RelayClient(this);
+                CURRENT_RELAY = relay;
                 relay.connect(server, Prefs.room(this), Prefs.pin(this));
             }
 
@@ -373,6 +392,8 @@ public final class CaptureService extends Service
             public void send(String json) {
                 LocalWsServer s = localServer;
                 if (s != null) s.sendRaw(json);
+                RelayClient r = relay;
+                if (r != null) r.sendRaw(json);
             }
 
             @Override
@@ -523,6 +544,9 @@ public final class CaptureService extends Service
             if (!ControlService.isReady() && relay != null) {
                 relay.sendNotice("Erisilebilirlik servisi kapali: goruntu gelir ama dokunma calismaz.");
             }
+            // Relay izleyicisi de durum bilgisini alsin
+            Monitor m = monitor;
+            if (m != null) m.sendState();
         });
     }
 
@@ -635,6 +659,7 @@ public final class CaptureService extends Service
 
         RelayClient r = relay;
         relay = null;
+        CURRENT_RELAY = null;
         if (r != null) r.close();
 
         stopLocalServer();

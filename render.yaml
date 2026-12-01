@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: anyphone-relay
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Oda ve PIN'i buradan ver (depoya yazmadan). Ornek:
+      # - key: ANYPHONE_ROOMS
+      #   value: '{"home":"DEGISTIR-BENI"}'

@@ -72,6 +72,7 @@ public class MainActivity extends Activity {
     private LinearLayout foundList;
     private TextView statusView;
     private EditText ipInput;
+    private EditText roomInput;
     private EditText pinInput;
 
     private OkHttpClient http;
@@ -180,8 +181,12 @@ public class MainActivity extends Activity {
         foundList.setOrientation(LinearLayout.VERTICAL);
         connectPanel.addView(foundList, lp(0, 0, 0, 12));
 
-        ipInput = field("Host IP (örn. 192.168.1.37:8787)", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        ipInput = field("Host IP (örn. 192.168.1.37:8787) — veya wss://relay-adresi", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         connectPanel.addView(ipInput, lp(0, 0, 0, 10));
+
+        roomInput = field("Oda (relay modunda: home)", InputType.TYPE_CLASS_TEXT);
+        roomInput.setText("home");
+        connectPanel.addView(roomInput, lp(0, 0, 0, 10));
 
         pinInput = field("PIN", InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         connectPanel.addView(pinInput, lp(0, 0, 0, 14));
@@ -203,6 +208,7 @@ public class MainActivity extends Activity {
         // son kullanilan IP/PIN
         SharedPreferences p = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         ipInput.setText(p.getString("ip", ""));
+        roomInput.setText(p.getString("room", "home"));
         String savedPin = p.getString("pin", "");
         pinInput.setText(savedPin.isEmpty() ? "482913" : savedPin);
         return root;
@@ -280,19 +286,36 @@ public class MainActivity extends Activity {
 
     private void connect() {
         String host = ipInput.getText().toString().trim();
+        String room = roomInput.getText().toString().trim();
         String pin = pinInput.getText().toString().trim();
         if (host.isEmpty()) {
-            status("Host IP gerekli");
+            status("Host IP veya relay adresi gerekli");
             return;
         }
-        if (!host.contains(":")) host = host + ":8787";
 
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putString("ip", ipInput.getText().toString().trim())
+                .putString("room", room)
                 .putString("pin", pin).apply();
 
         closeSocket();
-        String url = "ws://" + host + "/ws?role=viewer&pin=" + Uri.encode(pin);
+
+        String url;
+        if (host.contains("://")) {
+            // Relay modu: wss://sunucu/ws?room=..&role=viewer&pin=..
+            String base = host;
+            if (base.startsWith("http://")) base = "ws://" + base.substring("http://".length());
+            else if (base.startsWith("https://")) base = "wss://" + base.substring("https://".length());
+            else if (!base.startsWith("ws://") && !base.startsWith("wss://")) base = "wss://" + base;
+            while (base.endsWith("/")) base = base.substring(0, base.length() - 1);
+            if (!base.endsWith("/ws")) base = base + "/ws";
+            url = base + "?room=" + Uri.encode(room.isEmpty() ? "home" : room)
+                    + "&role=viewer&pin=" + Uri.encode(pin);
+        } else {
+            if (!host.contains(":")) host = host + ":8787";
+            url = "ws://" + host + "/ws?role=viewer&pin=" + Uri.encode(pin);
+        }
+
         status("bağlanıyor…");
         Request req = new Request.Builder().url(url).build();
         ws = http.newWebSocket(req, new WebSocketListener() {

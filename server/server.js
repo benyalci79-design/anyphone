@@ -30,12 +30,15 @@ const MAX_PAYLOAD = 8 * 1024 * 1024;
 // veya ortam degiskeni: ANYPHONE_ROOMS='{"home":"123456"}'
 let roomsConfig = { home: '123456' };
 try {
-  const cfgPath = path.join(__dirname, 'config.json');
-  if (fs.existsSync(cfgPath)) {
-    const raw = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
-    if (raw && raw.rooms) roomsConfig = raw.rooms;
-  } else if (process.env.ANYPHONE_ROOMS) {
+  // Ortam degiskeni varsa once o (bulut kurulumlarda PIN'i depoya yazmamak icin)
+  if (process.env.ANYPHONE_ROOMS) {
     roomsConfig = JSON.parse(process.env.ANYPHONE_ROOMS);
+  } else {
+    const cfgPath = path.join(__dirname, 'config.json');
+    if (fs.existsSync(cfgPath)) {
+      const raw = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+      if (raw && raw.rooms) roomsConfig = raw.rooms;
+    }
   }
 } catch (e) {
   console.error('[config] okunamadi:', e.message);

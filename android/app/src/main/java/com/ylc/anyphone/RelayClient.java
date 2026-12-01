@@ -161,6 +161,17 @@ public final class RelayClient {
         }
     }
 
+    /** Ham JSON metni (izleme mesajlari, uyarilar). */
+    public void sendRaw(String json) {
+        WebSocket ws = socket;
+        if (ws == null) return;
+        try {
+            ws.send(json);
+        } catch (Exception ignored) {
+            // yoksay
+        }
+    }
+
     public void close() {
         closing = true;
         WebSocket ws = socket;
