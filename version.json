@@ -1,8 +1,8 @@
 {
-  "versionCode": 7,
-  "versionName": "1.0.7",
-  "publishedAt": "2026-12-01T08:23:32Z",
-  "apkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.7/AnyPhone-1.0.7.apk",
-  "viewerApkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.7/AnyPhoneIzleyici-1.0.7.apk",
-  "notes": "Konum kapaliysa ebeveyne uyari: 30 sn'de bir durum kontrolu"
+  "versionCode": 8,
+  "versionName": "1.0.8",
+  "publishedAt": "2026-12-01T08:30:05Z",
+  "apkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.8/AnyPhone-1.0.8.apk",
+  "viewerApkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.8/AnyPhoneIzleyici-1.0.8.apk",
+  "notes": "Ebeveyn araclari: konum gecmisi, bolgeler, yatma saati, ekran suresi, pil uyarisi\n\n- Monitor: konum gecmisi (500 nokta, dosyaya kalici), geofence giris/cikis,\n  pil %10 uyarisi, yatma saati denetimi, UsageStats raporu\n- CaptureService: izleme motoru entegrasyonu ve yeni protokol mesajlari\n- Izleyici: ebeveyn menusu (konum gecmisi, bolge ekleme, yatma saati,\n  ekran suresi, pil), haritada acma\n- kurulum.txt: 13. bolum"
 }
