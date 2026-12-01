@@ -2,10 +2,12 @@ package com.ylc.anyphone.viewer;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -77,6 +79,10 @@ public class MainActivity extends Activity {
     private int videoW;
     private int videoH;
 
+    private double lastLat;
+    private double lastLng;
+    private float lastAcc;
+
     private NsdManager nsd;
     private NsdManager.DiscoveryListener discoveryListener;
     private boolean resolving;
@@ -133,6 +139,7 @@ public class MainActivity extends Activity {
         toolbar.addView(button("▣", v -> sendKey("recents"), 1));
         toolbar.addView(button("≡", v -> sendKey("notifications"), 1));
         toolbar.addView(button("⌨", v -> promptText(), 1));
+        toolbar.addView(button("📍", v -> showLocation(), 1));
         toolbar.addView(button("⛓", v -> togglePanel(), 1));
         FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -333,6 +340,11 @@ public class MainActivity extends Activity {
             } else if ("alert".equals(type)) {
                 String alertText = msg.optString("message");
                 main.post(() -> notifyAlert(alertText));
+            } else if ("location".equals(type)) {
+                lastLat = msg.optDouble("lat", 0);
+                lastLng = msg.optDouble("lng", 0);
+                lastAcc = (float) msg.optDouble("acc", 0);
+                main.post(() -> status("📍 " + String.format("%.5f, %.5f", lastLat, lastLng)));
             }
         } catch (Exception e) {
             Log.w(TAG, "metin: " + e.getMessage());
@@ -400,6 +412,29 @@ public class MainActivity extends Activity {
 
     private void sendKey(String key) {
         sendJson("{\"t\":\"key\",\"key\":\"" + key + "\"}");
+    }
+
+    /** Host'un son bildirdigi konumu gosterir. */
+    private void showLocation() {
+        if (lastLat == 0 && lastLng == 0) {
+            Toast.makeText(this, "Konum henüz gelmedi (host'ta konum izni gerekli)", Toast.LENGTH_LONG).show();
+            return;
+        }
+        String coords = String.format("%.5f, %.5f", lastLat, lastLng);
+        new AlertDialog.Builder(this)
+                .setTitle("Host konumu")
+                .setMessage(coords + "  (±" + Math.round(lastAcc) + " m)")
+                .setPositiveButton("Haritada aç", (d, w) -> {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW,
+                                Uri.parse("geo:" + lastLat + "," + lastLng + "?q="
+                                        + lastLat + "," + lastLng)));
+                    } catch (Exception e) {
+                        Toast.makeText(this, "Harita uygulaması yok", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton("Kapat", null)
+                .show();
     }
 
     private void promptText() {

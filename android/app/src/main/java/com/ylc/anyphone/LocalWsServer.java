@@ -133,6 +133,23 @@ public final class LocalWsServer extends org.java_websocket.server.WebSocketServ
         sendJsonMessage("alert", text);
     }
 
+    /** Konum guncellemesi. */
+    public void sendLocation(double lat, double lng, float accuracy, long timeMs) {
+        org.java_websocket.WebSocket v = viewer;
+        if (v == null) return;
+        try {
+            JSONObject msg = new JSONObject();
+            msg.put("type", "location");
+            msg.put("lat", lat);
+            msg.put("lng", lng);
+            msg.put("acc", accuracy);
+            msg.put("ts", timeMs);
+            v.send(msg.toString());
+        } catch (Exception ignored) {
+            // yoksay
+        }
+    }
+
     private void sendJsonMessage(String type, String text) {
         org.java_websocket.WebSocket v = viewer;
         if (v == null) return;

@@ -86,6 +86,7 @@ public final class CaptureService extends Service
     private RelayClient relay;
     private LocalWsServer localServer;
     private NsdAdvertiser nsd;
+    private LocationTracker locationTracker;
     private PowerManager.WakeLock wakeLock;
     private boolean viewerOnline;
     private boolean warnedNoAccessibility;
@@ -156,8 +157,11 @@ public final class CaptureService extends Service
     private void ensureForeground() {
         Notification n = Notifications.buildService(this, Prefs.room(this), false);
         if (Build.VERSION.SDK_INT >= 29) {
-            startForeground(Notifications.ID_SERVICE, n,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
+            int type = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION;
+            if (LocationTracker.hasPermission(this)) {
+                type |= ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION;
+            }
+            startForeground(Notifications.ID_SERVICE, n, type);
         } else {
             startForeground(Notifications.ID_SERVICE, n);
         }
@@ -219,6 +223,9 @@ public final class CaptureService extends Service
 
             // Telefonun kendi icindeki sunucu: izleyici uygulama dogrudan buna baglanir.
             startLocalServer();
+
+            // Konum paylasimi (izin verilmisse)
+            startLocationSharing();
 
             // PC'deki relay (istege bagli; sunucu adresi bossa baglanilmaz).
             String server = Prefs.server(this);
@@ -289,6 +296,29 @@ public final class CaptureService extends Service
             });
         } catch (Exception e) {
             Log.w(TAG, "guncelleme kontrolu: " + e.getMessage());
+        }
+    }
+
+    /** Konum izni varsa periyodik konum paylasimini baslatir. */
+    private void startLocationSharing() {
+        if (!LocationTracker.hasPermission(this)) {
+            Log.i(TAG, "konum izni yok, paylasim kapali");
+            return;
+        }
+        locationTracker = new LocationTracker();
+        boolean ok = locationTracker.start(this, (lat, lng, accuracy, timeMs) -> {
+            LocalWsServer s = localServer;
+            if (s != null && s.hasViewer()) {
+                s.sendLocation(lat, lng, accuracy, timeMs);
+            }
+        });
+        Log.i(TAG, "konum paylasimi: " + ok);
+    }
+
+    private void stopLocationSharing() {
+        if (locationTracker != null) {
+            locationTracker.stop();
+            locationTracker = null;
         }
     }
 
@@ -527,6 +557,7 @@ public final class CaptureService extends Service
         if (r != null) r.close();
 
         stopLocalServer();
+        stopLocationSharing();
 
         ScreenEncoder e = encoder;
         encoder = null;

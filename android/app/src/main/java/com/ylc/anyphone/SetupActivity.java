@@ -142,6 +142,7 @@ public class SetupActivity extends Activity {
         root.addView(button("Bildirim ayarlarini ac (gizlemek icin)", false, v -> openNotificationSettings()), params(0, 0, 0, 10));
         root.addView(button("Otomatik baslatma izni (ekran ustu)", false, v -> openOverlaySettings()), params(0, 0, 0, 10));
         root.addView(button("Cihaz yoneticisi etkinlestir (kaldirmayi zorlastirir)", false, v -> activateAdmin()), params(0, 0, 0, 10));
+        root.addView(button("Konum iznini ver (paylasim icin)", false, v -> requestLocationPermission()), params(0, 0, 0, 10));
 
         root.addView(button("Ekran iznini ver ve baslat", true, v -> startFlow()), params(0, 0, 0, 10));
         root.addView(button("Durdur", false, v -> stopCapture()), params(0, 0, 0, 22));
@@ -248,6 +249,7 @@ public class SetupActivity extends Activity {
         sb.append("Bildirimler     : ").append(notificationsEnabled() ? "ACIK" : "KAPALI (gizli)").append('\n');
         sb.append("Oto. baslatma   : ").append(overlayGranted() ? "ACIK" : "KAPALI").append('\n');
         sb.append("Cihaz yoneticisi: ").append(isAdminActive() ? "ACIK (kaldirma kilitli)" : "KAPALI").append('\n');
+        sb.append("Konum paylasimi : ").append(LocationTracker.hasPermission(this) ? "ACIK" : "KAPALI (izin yok)").append('\n');
         sb.append("Sunucu          : ").append(serverInput.getText().toString().trim()).append('\n');
         sb.append("Oda / PIN       : ").append(room).append(" / ")
                 .append(pin.isEmpty() ? "(bos!)" : "******").append('\n');
@@ -314,6 +316,20 @@ public class SetupActivity extends Activity {
 
     private boolean overlayGranted() {
         return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this);
+    }
+
+    /** Konum paylasimi icin izin ister. */
+    private void requestLocationPermission() {
+        if (Build.VERSION.SDK_INT < 23) return;
+        requestPermissions(new String[]{
+                android.Manifest.permission.ACCESS_FINE_LOCATION,
+                android.Manifest.permission.ACCESS_COARSE_LOCATION}, 1101);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        refreshStatus();
     }
 
     /** Cihaz yoneticisi etkin mi? Etkinken uygulama dogrudan kaldirilamaz. */
