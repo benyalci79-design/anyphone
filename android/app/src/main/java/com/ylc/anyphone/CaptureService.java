@@ -87,6 +87,7 @@ public final class CaptureService extends Service
     private LocalWsServer localServer;
     private NsdAdvertiser nsd;
     private LocationTracker locationTracker;
+    private boolean lastLocationEnabled;
     private PowerManager.WakeLock wakeLock;
     private boolean viewerOnline;
     private boolean warnedNoAccessibility;
@@ -313,9 +314,46 @@ public final class CaptureService extends Service
             }
         });
         Log.i(TAG, "konum paylasimi: " + ok);
+
+        // Konum anahtari kapatilirsa haber ver (veri gelmez, ama durumu bilelim).
+        lastLocationEnabled = isLocationEnabled();
+        main.post(locationWatch);
     }
 
+    private boolean isLocationEnabled() {
+        try {
+            android.location.LocationManager lm =
+                    (android.location.LocationManager) getSystemService(LOCATION_SERVICE);
+            if (lm == null) return false;
+            if (Build.VERSION.SDK_INT >= 28) return lm.isLocationEnabled();
+            return lm.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER)
+                    || lm.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private final Runnable locationWatch = new Runnable() {
+        @Override
+        public void run() {
+            if (!running || locationTracker == null) return;
+            boolean enabled = isLocationEnabled();
+            if (enabled != lastLocationEnabled) {
+                lastLocationEnabled = enabled;
+                String text = enabled
+                        ? "Cihazda konum acildi, paylasim devam ediyor."
+                        : "Cihazda konum KAPATILDI. Konum paylasimi durdu.";
+                Alerts.notifyParent(CaptureService.this, "AnyPhone: " + text);
+                LocalWsServer s = localServer;
+                if (s != null) s.sendNotice(text);
+                Log.w(TAG, text);
+            }
+            main.postDelayed(this, 30_000);
+        }
+    };
+
     private void stopLocationSharing() {
+        main.removeCallbacks(locationWatch);
         if (locationTracker != null) {
             locationTracker.stop();
             locationTracker = null;
