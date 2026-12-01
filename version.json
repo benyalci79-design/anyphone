@@ -1,8 +1,8 @@
 {
-  "versionCode": 11,
-  "versionName": "1.0.11",
-  "publishedAt": "2026-12-01T09:59:47Z",
-  "apkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.11/AnyPhone-1.0.11.apk",
-  "viewerApkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.11/AnyPhoneIzleyici-1.0.11.apk",
-  "notes": "Sihirbaza MIUI otomatik baslatma ve pil tasarrufu adimlari\n\n- Onboarding: 2 manuel adim (onay kutusu + ilgili MIUI ekrani)\n- SetupActivity: ayni iki ekran icin kisayol dugmeleri\n- Toplam adim 9 (7 otomatik dogrulanan + 2 manuel)"
+  "versionCode": 12,
+  "versionName": "1.0.12",
+  "publishedAt": "2026-12-01T10:08:00Z",
+  "apkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.12/AnyPhone-1.0.12.apk",
+  "viewerApkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.12/AnyPhoneIzleyici-1.0.12.apk",
+  "notes": "Arka plan/pil adimlari marka bagimsiz\n\n- Onboarding: Samsung, Huawei, Oppo/Realme, Vivo, OnePlus, Xiaomi ekranlari sirayla denenir\n- Bulunamazsa uygulama bilgisi ekranina duser (her Android'de calisir)\n- Marka bazli kisa rehber metni eklendi"
 }
