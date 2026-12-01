@@ -14,6 +14,7 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -26,6 +27,10 @@ import android.widget.TextView;
 public class OnboardingActivity extends Activity {
 
     private static final int REQ_LOCATION = 2101;
+
+    /** MIUI'de durumu okunamayan, kullanicinin onayladigi adimlar. */
+    private static final String PREF_MANUAL_AUTOSTART = "manualAutostart";
+    private static final String PREF_MANUAL_BATTERY = "manualBattery";
 
     private static final int BG = 0xFF0B0F14;
     private static final int TEXT = 0xFFE6EDF3;
@@ -147,7 +152,20 @@ public class OnboardingActivity extends Activity {
             if (states[i]) done++;
             stepsBox.addView(row(names[i], states[i], actions[i]));
         }
-        progress.setText(done + " / " + names.length + " tamam");
+
+        // MIUI'ye ozel iki adim: durum okunamaz, kullanici onaylar
+        boolean auto = Prefs.get(this).getBoolean(PREF_MANUAL_AUTOSTART, false);
+        boolean bat = Prefs.get(this).getBoolean(PREF_MANUAL_BATTERY, false);
+        if (auto) done++;
+        if (bat) done++;
+        stepsBox.addView(manualRow(
+                "Otomatik başlatma (MIUI/HyperOS)", PREF_MANUAL_AUTOSTART,
+                this::openMiuiAutostart));
+        stepsBox.addView(manualRow(
+                "Pil tasarrufu: kısıtlama yok (MIUI)", PREF_MANUAL_BATTERY,
+                this::openAppBatterySettings));
+
+        progress.setText(done + " / " + (names.length + 2) + " tamam");
     }
 
     private android.view.View row(String name, boolean ok, Runnable action) {
@@ -180,6 +198,73 @@ public class OnboardingActivity extends Activity {
         row.addView(b);
 
         return row;
+    }
+
+    /** MIUI'de durumu okunamayan adimlar: onay kutusu + ilgili ekrani acan dugme. */
+    private android.view.View manualRow(String name, String prefKey, Runnable action) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dp(6), 0, dp(6));
+
+        CheckBox cb = new CheckBox(this);
+        cb.setChecked(Prefs.get(this).getBoolean(prefKey, false));
+        cb.setOnCheckedChangeListener((b, checked) -> {
+            Prefs.get(this).edit().putBoolean(prefKey, checked).apply();
+            refresh();
+        });
+        row.addView(cb);
+
+        TextView label = new TextView(this);
+        label.setText(name);
+        label.setTextColor(TEXT);
+        label.setTextSize(14);
+        label.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(label);
+
+        Button b = new Button(this);
+        b.setText("Aç");
+        b.setAllCaps(false);
+        b.setTextSize(12);
+        b.setTextColor(TEXT);
+        b.setBackgroundColor(0xFF1A2430);
+        b.setOnClickListener(v -> action.run());
+        row.addView(b);
+
+        return row;
+    }
+
+    /** MIUI otomatik baslatma ekrani. */
+    private void openMiuiAutostart() {
+        try {
+            Intent i = new Intent();
+            i.setComponent(new ComponentName("com.miui.securitycenter",
+                    "com.miui.permcenter.autostart.AutoStartManagementActivity"));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception e) {
+            openAppDetails();
+        }
+    }
+
+    /** Uygulama bilgisi ekrani (pil tasarrufu ayari buradan yapilir). */
+    private void openAppBatterySettings() {
+        try {
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getPackageName())));
+        } catch (Exception e) {
+            askBattery();
+        }
+    }
+
+    private void openAppDetails() {
+        try {
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getPackageName())));
+        } catch (Exception ignored) {
+            // yoksay
+        }
     }
 
     // ---- durum kontrolleri --------------------------------------------------

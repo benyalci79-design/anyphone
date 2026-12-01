@@ -151,6 +151,8 @@ public class SetupActivity extends Activity {
         root.addView(button("Pil optimizasyonundan cikar", false, v -> requestBatteryExemption()), params(0, 0, 0, 10));
         root.addView(button("Bildirim ayarlarini ac (gizlemek icin)", false, v -> openNotificationSettings()), params(0, 0, 0, 10));
         root.addView(button("Otomatik baslatma izni (ekran ustu)", false, v -> openOverlaySettings()), params(0, 0, 0, 10));
+        root.addView(button("MIUI otomatik baslatma ekrani", false, v -> openMiuiAutostart()), params(0, 0, 0, 10));
+        root.addView(button("MIUI pil tasarrufu ayari", false, v -> openAppBatterySettings()), params(0, 0, 0, 10));
         root.addView(button("Cihaz yoneticisi etkinlestir (kaldirmayi zorlastirir)", false, v -> activateAdmin()), params(0, 0, 0, 10));
         root.addView(button("Konum iznini ver (paylasim icin)", false, v -> requestLocationPermission()), params(0, 0, 0, 10));
         root.addView(button("Ekran suresi izni ver (kullanim erisimi)", false, v -> openUsageAccess()), params(0, 0, 0, 10));
@@ -328,6 +330,34 @@ public class SetupActivity extends Activity {
 
     private boolean overlayGranted() {
         return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this);
+    }
+
+    /** MIUI otomatik baslatma ekranini acar. */
+    private void openMiuiAutostart() {
+        try {
+            Intent i = new Intent();
+            i.setComponent(new ComponentName("com.miui.securitycenter",
+                    "com.miui.permcenter.autostart.AutoStartManagementActivity"));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + getPackageName())));
+            } catch (Exception ignored) {
+                toast("Otomatik baslatma ekrani acilamadi");
+            }
+        }
+    }
+
+    /** Uygulama bilgisi ekranini acar (pil tasarrufu ayari icin). */
+    private void openAppBatterySettings() {
+        try {
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getPackageName())));
+        } catch (Exception e) {
+            requestBatteryExemption();
+        }
     }
 
     /** Ekran suresi (kullanim istatistigi) izin ekranini acar. */
