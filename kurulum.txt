@@ -453,3 +453,37 @@ Uygulama kendi kendine guncellenir.
 
   Surum numarasini elle artirmana gerek yok; her push'ta
   otomatik artar.
+
+----------------------------------------------------------
+13. EBEVEYN ARACLARI (izleyici uygulamada)
+----------------------------------------------------------
+
+Izleyici uygulamanin alt barindaki  ⚙  dugmesi:
+
+  KONUM GECMISI
+      Host'un son 500 konum noktasi. Son 12 tanesi saatleriyle
+      listelenir; "Haritada ac" ile konum haritada acilir.
+
+  BOLGELER (checkpoint)
+      "Yeni ekle" -> o anki konum merkez alinir, isim + yaricap
+      (varsayilan 150 m) girilir. Cocuk bolgeye girince/ayrilinca
+      ebeveyne bildirim gider: "Okul bolgesine girildi" gibi.
+
+  YATMA SAATI
+      Ornek: 22:00 - 07:00. Bu aralikta telefonun ekrani acilirsa
+      veya kilit acilirsa ebeveyne bildirim gider (gunde bir kez).
+
+  EKRAN SURESI
+      Bugunun uygulama bazli kullanim suresi. Host telefonda
+      "Kullanim erisimi" izni gerekir:
+          Ayarlar - Ozel erisim - Kullanim erisimi - AnyPhone
+
+  PIL DURUMU
+      Anlik pil yuzdesi ve sarj durumu.
+      Pil %10'un altina duserse (sarjda degilken) ebeveyne
+      otomatik bildirim gider.
+
+  UYARILAR
+      Bolge gecisi, pil azalmasi ve yatma saati ihlali
+      izleyici telefona sistem bildirimi olarak duser.
+      Izleyici bagli degilse, baglandiginda iletilir.

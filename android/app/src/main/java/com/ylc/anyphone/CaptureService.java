@@ -87,6 +87,7 @@ public final class CaptureService extends Service
     private LocalWsServer localServer;
     private NsdAdvertiser nsd;
     private LocationTracker locationTracker;
+    private Monitor monitor;
     private boolean lastLocationEnabled;
     private PowerManager.WakeLock wakeLock;
     private boolean viewerOnline;
@@ -228,6 +229,9 @@ public final class CaptureService extends Service
             // Konum paylasimi (izin verilmisse)
             startLocationSharing();
 
+            // Izleme motoru: gecmis, bolgeler, pil, yatma saati, kullanim
+            startMonitoring();
+
             // PC'deki relay (istege bagli; sunucu adresi bossa baglanilmaz).
             String server = Prefs.server(this);
             if (server != null && !server.trim().isEmpty()) {
@@ -312,6 +316,8 @@ public final class CaptureService extends Service
             if (s != null && s.hasViewer()) {
                 s.sendLocation(lat, lng, accuracy, timeMs);
             }
+            Monitor m = monitor;
+            if (m != null) m.onLocation(lat, lng, accuracy, timeMs);
         });
         Log.i(TAG, "konum paylasimi: " + ok);
 
@@ -360,6 +366,24 @@ public final class CaptureService extends Service
         }
     }
 
+    /** Izleme motorunu baslatir: konum gecmisi, bolgeler, pil, yatma saati, kullanim. */
+    private void startMonitoring() {
+        monitor = new Monitor(this, new Monitor.Sink() {
+            @Override
+            public void send(String json) {
+                LocalWsServer s = localServer;
+                if (s != null) s.sendRaw(json);
+            }
+
+            @Override
+            public void alert(String message) {
+                Alerts.notifyParent(CaptureService.this, message);
+            }
+        });
+        monitor.start();
+        Log.i(TAG, "izleme motoru basladi");
+    }
+
     private void startLocalServer() {
         try {
             localServer = new LocalWsServer(LOCAL_PORT, Prefs.pin(this), this);
@@ -400,6 +424,9 @@ public final class CaptureService extends Service
             notifyIfNoAccessibility(localServer);
             // Baglanti kurulduysa bekleyen uyariyi ilet
             Alerts.flushPending(this);
+            // Izleme durumunu (konum gecmisi, bolgeler, pil, yatma saati) gonder
+            Monitor m = monitor;
+            if (m != null) m.sendState();
         });
     }
 
@@ -523,6 +550,22 @@ public final class CaptureService extends Service
             case "wake":
                 wakeScreen();
                 return;
+            // ---- izleme istekleri (dokunma ile ilgisi yok) ----
+            case "getState":
+                if (monitor != null) monitor.sendState();
+                return;
+            case "getHistory":
+                if (monitor != null) monitor.sendHistory();
+                return;
+            case "getUsage":
+                if (monitor != null) monitor.sendUsage();
+                return;
+            case "setZones":
+                if (monitor != null) monitor.setZones(msg.optString("zones", "[]"));
+                return;
+            case "setBedtime":
+                if (monitor != null) monitor.setBedtime(msg.optString("start", ""), msg.optString("end", ""));
+                return;
             default:
                 break;
         }
@@ -596,6 +639,10 @@ public final class CaptureService extends Service
 
         stopLocalServer();
         stopLocationSharing();
+        if (monitor != null) {
+            monitor.stop();
+            monitor = null;
+        }
 
         ScreenEncoder e = encoder;
         encoder = null;

@@ -133,6 +133,17 @@ public final class LocalWsServer extends org.java_websocket.server.WebSocketServ
         sendJsonMessage("alert", text);
     }
 
+    /** Ham JSON metni gonderir (izleme mesajlari). */
+    public void sendRaw(String json) {
+        org.java_websocket.WebSocket v = viewer;
+        if (v == null) return;
+        try {
+            v.send(json);
+        } catch (Exception ignored) {
+            // yoksay
+        }
+    }
+
     /** Konum guncellemesi. */
     public void sendLocation(double lat, double lng, float accuracy, long timeMs) {
         org.java_websocket.WebSocket v = viewer;

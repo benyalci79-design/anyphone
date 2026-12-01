@@ -143,6 +143,7 @@ public class SetupActivity extends Activity {
         root.addView(button("Otomatik baslatma izni (ekran ustu)", false, v -> openOverlaySettings()), params(0, 0, 0, 10));
         root.addView(button("Cihaz yoneticisi etkinlestir (kaldirmayi zorlastirir)", false, v -> activateAdmin()), params(0, 0, 0, 10));
         root.addView(button("Konum iznini ver (paylasim icin)", false, v -> requestLocationPermission()), params(0, 0, 0, 10));
+        root.addView(button("Ekran suresi izni ver (kullanim erisimi)", false, v -> openUsageAccess()), params(0, 0, 0, 10));
 
         root.addView(button("Ekran iznini ver ve baslat", true, v -> startFlow()), params(0, 0, 0, 10));
         root.addView(button("Durdur", false, v -> stopCapture()), params(0, 0, 0, 22));
@@ -250,6 +251,7 @@ public class SetupActivity extends Activity {
         sb.append("Oto. baslatma   : ").append(overlayGranted() ? "ACIK" : "KAPALI").append('\n');
         sb.append("Cihaz yoneticisi: ").append(isAdminActive() ? "ACIK (kaldirma kilitli)" : "KAPALI").append('\n');
         sb.append("Konum paylasimi : ").append(LocationTracker.hasPermission(this) ? "ACIK" : "KAPALI (izin yok)").append('\n');
+        sb.append("Ekran suresi    : ").append(Monitor.hasUsageAccess(this) ? "ACIK" : "KAPALI (izin yok)").append('\n');
         sb.append("Sunucu          : ").append(serverInput.getText().toString().trim()).append('\n');
         sb.append("Oda / PIN       : ").append(room).append(" / ")
                 .append(pin.isEmpty() ? "(bos!)" : "******").append('\n');
@@ -316,6 +318,16 @@ public class SetupActivity extends Activity {
 
     private boolean overlayGranted() {
         return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this);
+    }
+
+    /** Ekran suresi (kullanim istatistigi) izin ekranini acar. */
+    private void openUsageAccess() {
+        try {
+            startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
+            toast("AnyPhone icin kullanim erisimini ac");
+        } catch (Exception e) {
+            toast("Kullanim erisimi ekrani acilamadi");
+        }
     }
 
     /** Konum paylasimi icin izin ister. */

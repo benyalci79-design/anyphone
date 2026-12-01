@@ -37,7 +37,10 @@ import android.widget.Toast;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayDeque;
+import java.util.Date;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.OkHttpClient;
@@ -82,6 +85,13 @@ public class MainActivity extends Activity {
     private double lastLat;
     private double lastLng;
     private float lastAcc;
+
+    private JSONArray historyPoints = new JSONArray();
+    private JSONArray zones = new JSONArray();
+    private int batteryLevel = -1;
+    private boolean batteryCharging = false;
+    private String bedStart = "";
+    private String bedEnd = "";
 
     private NsdManager nsd;
     private NsdManager.DiscoveryListener discoveryListener;
@@ -140,6 +150,7 @@ public class MainActivity extends Activity {
         toolbar.addView(button("≡", v -> sendKey("notifications"), 1));
         toolbar.addView(button("⌨", v -> promptText(), 1));
         toolbar.addView(button("📍", v -> showLocation(), 1));
+        toolbar.addView(button("⚙", v -> openMenu(), 1));
         toolbar.addView(button("⛓", v -> togglePanel(), 1));
         FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -345,6 +356,28 @@ public class MainActivity extends Activity {
                 lastLng = msg.optDouble("lng", 0);
                 lastAcc = (float) msg.optDouble("acc", 0);
                 main.post(() -> status("📍 " + String.format("%.5f, %.5f", lastLat, lastLng)));
+            } else if ("history".equals(type)) {
+                JSONArray pts = msg.optJSONArray("points");
+                if (pts != null) historyPoints = pts;
+            } else if ("zones".equals(type)) {
+                JSONArray z = msg.optJSONArray("zones");
+                zones = z != null ? z : new JSONArray();
+            } else if ("zone-event".equals(type)) {
+                String name = msg.optString("name");
+                boolean enter = "enter".equals(msg.optString("event"));
+                main.post(() -> status("📍 " + name + (enter ? " → girildi" : " → ayrıldı")));
+            } else if ("battery".equals(type)) {
+                batteryLevel = msg.optInt("level", -1);
+                batteryCharging = msg.optBoolean("charging", false);
+            } else if ("bedtime".equals(type)) {
+                bedStart = msg.optString("start", "");
+                bedEnd = msg.optString("end", "");
+            } else if ("bedtime-event".equals(type)) {
+                main.post(() -> status("⏰ Yatma saatinde telefon kullanıldı"));
+            } else if ("usage".equals(type)) {
+                JSONArray apps = msg.optJSONArray("apps");
+                boolean denied = msg.has("error");
+                main.post(() -> showUsage(apps, denied));
             }
         } catch (Exception e) {
             Log.w(TAG, "metin: " + e.getMessage());
@@ -424,15 +457,235 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle("Host konumu")
                 .setMessage(coords + "  (±" + Math.round(lastAcc) + " m)")
-                .setPositiveButton("Haritada aç", (d, w) -> {
-                    try {
-                        startActivity(new Intent(Intent.ACTION_VIEW,
-                                Uri.parse("geo:" + lastLat + "," + lastLng + "?q="
-                                        + lastLat + "," + lastLng)));
-                    } catch (Exception e) {
-                        Toast.makeText(this, "Harita uygulaması yok", Toast.LENGTH_SHORT).show();
+                .setPositiveButton("Haritada aç", (d, w) -> openMap(lastLat, lastLng))
+                .setNegativeButton("Kapat", null)
+                .show();
+    }
+
+    private void openMap(double lat, double lng) {
+        if (lat == 0 && lng == 0) {
+            Toast.makeText(this, "Konum yok", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("geo:" + lat + "," + lng + "?q=" + lat + "," + lng)));
+        } catch (Exception e) {
+            Toast.makeText(this, "Harita uygulaması yok", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    // ---- ebeveyn araclari ---------------------------------------------------
+
+    private void openMenu() {
+        String[] items = {
+                "Konum geçmişi (" + historyPoints.length() + " nokta)",
+                "Bölgeler (" + zones.length() + ")",
+                "Yatma saati",
+                "Ekran süresi",
+                "Pil durumu"
+        };
+        new AlertDialog.Builder(this)
+                .setTitle("Ebeveyn araçları")
+                .setItems(items, (d, which) -> {
+                    switch (which) {
+                        case 0: showHistory(); break;
+                        case 1: manageZones(); break;
+                        case 2: editBedtime(); break;
+                        case 3: requestUsage(); break;
+                        default: showBattery(); break;
                     }
                 })
+                .setNegativeButton("Kapat", null)
+                .show();
+    }
+
+    private void showHistory() {
+        if (historyPoints.length() == 0) {
+            Toast.makeText(this, "Henüz konum kaydı yok", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        int from = Math.max(0, historyPoints.length() - 12);
+        SimpleDateFormat fmt = new SimpleDateFormat("HH:mm", Locale.getDefault());
+        for (int i = from; i < historyPoints.length(); i++) {
+            try {
+                JSONObject p = historyPoints.getJSONObject(i);
+                sb.append(fmt.format(new Date(p.optLong("ts"))))
+                        .append("  ")
+                        .append(String.format("%.5f, %.5f (±%.0f m)",
+                                p.optDouble("lat"), p.optDouble("lng"), p.optDouble("acc")))
+                        .append('\n');
+            } catch (Exception ignored) {
+                // yoksay
+            }
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Konum geçmişi")
+                .setMessage(sb.toString())
+                .setPositiveButton("Haritada aç", (d, w) -> openMap(lastLat, lastLng))
+                .setNeutralButton("Yenile", (d, w) -> sendJson("{\"t\":\"getHistory\"}"))
+                .setNegativeButton("Kapat", null)
+                .show();
+    }
+
+    private void manageZones() {
+        if (zones.length() == 0) {
+            addZone();
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < zones.length(); i++) {
+            JSONObject z = zones.optJSONObject(i);
+            if (z == null) continue;
+            sb.append("• ").append(z.optString("name")).append("  (")
+                    .append(Math.round(z.optDouble("r", 150))).append(" m)\n");
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Bölgeler")
+                .setMessage(sb.toString())
+                .setPositiveButton("Yeni ekle", (d, w) -> addZone())
+                .setNeutralButton("Tümünü sil", (d, w) -> {
+                    zones = new JSONArray();
+                    sendZones();
+                })
+                .setNegativeButton("Kapat", null)
+                .show();
+    }
+
+    private void addZone() {
+        if (lastLat == 0 && lastLng == 0) {
+            Toast.makeText(this, "Önce konum gelmeli (host'ta konum izni)", Toast.LENGTH_LONG).show();
+            return;
+        }
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(40, 20, 40, 0);
+        EditText name = new EditText(this);
+        name.setHint("Bölge adı (Ev, Okul…)");
+        EditText radius = new EditText(this);
+        radius.setHint("Yarıçap (metre)");
+        radius.setText("150");
+        radius.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        box.addView(name);
+        box.addView(radius);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Yeni bölge")
+                .setMessage(String.format("Merkez: %.5f, %.5f", lastLat, lastLng))
+                .setView(box)
+                .setPositiveButton("Kaydet", (d, w) -> {
+                    try {
+                        String zoneName = name.getText().toString().trim();
+                        if (zoneName.isEmpty()) zoneName = "Bölge";
+                        String rText = radius.getText().toString().trim();
+                        int r = rText.isEmpty() ? 150 : Integer.parseInt(rText);
+                        JSONObject z = new JSONObject();
+                        z.put("name", zoneName);
+                        z.put("lat", lastLat);
+                        z.put("lng", lastLng);
+                        z.put("r", r);
+                        zones.put(z);
+                        sendZones();
+                    } catch (Exception e) {
+                        Toast.makeText(this, "Kaydedilemedi", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton("İptal", null)
+                .show();
+    }
+
+    private void sendZones() {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("t", "setZones");
+            o.put("zones", zones.toString());
+            sendJson(o.toString());
+        } catch (Exception ignored) {
+            // yoksay
+        }
+    }
+
+    private void editBedtime() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(40, 20, 40, 0);
+        EditText start = new EditText(this);
+        start.setHint("Başlangıç (22:00)");
+        start.setText(bedStart);
+        EditText end = new EditText(this);
+        end.setHint("Bitiş (07:00)");
+        end.setText(bedEnd);
+        box.addView(start);
+        box.addView(end);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Yatma saati")
+                .setMessage("Bu saat aralığında telefon açılırsa bildirim gelir.")
+                .setView(box)
+                .setPositiveButton("Kaydet", (d, w) -> {
+                    String s = start.getText().toString().trim();
+                    String e = end.getText().toString().trim();
+                    if (!s.matches("\\d{1,2}:\\d{2}") || !e.matches("\\d{1,2}:\\d{2}")) {
+                        Toast.makeText(this, "Saat biçimi SS:dd olmalı", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    try {
+                        JSONObject o = new JSONObject();
+                        o.put("t", "setBedtime");
+                        o.put("start", s);
+                        o.put("end", e);
+                        sendJson(o.toString());
+                        bedStart = s;
+                        bedEnd = e;
+                    } catch (Exception ignored) {
+                        // yoksay
+                    }
+                })
+                .setNegativeButton("İptal", null)
+                .show();
+    }
+
+    private void requestUsage() {
+        sendJson("{\"t\":\"getUsage\"}");
+        Toast.makeText(this, "Ekran süresi isteniyor…", Toast.LENGTH_SHORT).show();
+    }
+
+    private void showUsage(JSONArray apps, boolean denied) {
+        if (denied) {
+            new AlertDialog.Builder(this)
+                    .setTitle("Ekran süresi")
+                    .setMessage("Host telefonda kullanım erişimi izni verilmemiş.\n\n"
+                            + "Ayarlar → Özel erişim → Kullanım erişimi → AnyPhone.")
+                    .setPositiveButton("Tamam", null)
+                    .show();
+            return;
+        }
+        if (apps == null || apps.length() == 0) {
+            Toast.makeText(this, "Bugün için kayıt yok", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < apps.length(); i++) {
+            JSONObject a = apps.optJSONObject(i);
+            if (a == null) continue;
+            sb.append("• ").append(a.optString("label"))
+                    .append("  ").append(a.optLong("ms") / 60000).append(" dk\n");
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Ekran süresi (bugün)")
+                .setMessage(sb.toString())
+                .setNegativeButton("Kapat", null)
+                .show();
+    }
+
+    private void showBattery() {
+        String text = batteryLevel < 0 ? "Bilgi gelmedi"
+                : ("Pil: %" + batteryLevel + (batteryCharging ? " (şarjda)" : " (şarjda değil)"));
+        new AlertDialog.Builder(this)
+                .setTitle("Pil durumu")
+                .setMessage(text)
+                .setPositiveButton("Yenile", (d, w) -> sendJson("{\"t\":\"getState\"}"))
                 .setNegativeButton("Kapat", null)
                 .show();
     }
