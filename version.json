@@ -1,8 +1,8 @@
 {
-  "versionCode": 1,
-  "versionName": "1.0.1",
-  "publishedAt": "2026-12-01T00:00:00Z",
-  "apkUrl": "",
-  "viewerApkUrl": "",
-  "notes": "Ilk surum"
+  "versionCode": 2,
+  "versionName": "1.0.2",
+  "publishedAt": "2026-12-01T07:51:37Z",
+  "apkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.2/AnyPhone-1.0.2.apk",
+  "viewerApkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.2/AnyPhoneIzleyici-1.0.2.apk",
+  "notes": "CI: Android SDK kurulumunu kendi kontrolune al (lisans hatasi duzeltmesi)"
 }
