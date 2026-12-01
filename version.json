@@ -1,8 +1,8 @@
 {
-  "versionCode": 5,
-  "versionName": "1.0.5",
-  "publishedAt": "2026-12-01T08:10:21Z",
-  "apkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.5/AnyPhone-1.0.5.apk",
-  "viewerApkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.5/AnyPhoneIzleyici-1.0.5.apk",
-  "notes": "Guvenlik: 3 hatali denemede 30sn kilit, 5 hatalida ebeveyne uyari\n\n- ParentAuth: kalici deneme sayaci + 30 sn kilit + kilit ekraninda geri sayim\n- Alerts: bagli izleyiciye aninda, degilse kuyruga alip sonra iletme\n- AdminReceiver: kaldirma girisiminde de uyari\n- Izleyici: uyariyi sistem bildirimi olarak gosterir (POST_NOTIFICATIONS)"
+  "versionCode": 6,
+  "versionName": "1.0.6",
+  "publishedAt": "2026-12-01T08:20:25Z",
+  "apkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.6/AnyPhone-1.0.6.apk",
+  "viewerApkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.6/AnyPhoneIzleyici-1.0.6.apk",
+  "notes": "Konum paylasimi: host konumu izleyiciye aktarilir\n\n- LocationTracker (GPS + ag saglayici, 30 sn)\n- FGS tipi mediaProjection|location, FOREGROUND_SERVICE_LOCATION\n- Konum izni dugmesi ve durum satiri\n- Izleyicide konum dugmesi + haritada acma (geo:)\n- kurulum.txt guncellendi"
 }
