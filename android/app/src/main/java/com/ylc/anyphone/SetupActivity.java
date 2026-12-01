@@ -67,6 +67,12 @@ public class SetupActivity extends Activity {
                     finish();
                     return;
                 }
+                // Ilk kurulumda izin sihirbazi acilir
+                if (!Prefs.get(this).getBoolean("onboardingDone", false)) {
+                    startActivity(new Intent(this, OnboardingActivity.class));
+                    finish();
+                    return;
+                }
                 startUi();
             });
         }));
@@ -137,6 +143,10 @@ public class SetupActivity extends Activity {
         }), params(0, 0, 0, 10));
 
         root.addView(button("Ebeveyn sifresini degistir", false, v -> changePassword()), params(0, 0, 0, 10));
+        root.addView(button("Kurulum sihirbazini ac (tum izinler)", false, v -> {
+            startActivity(new Intent(this, OnboardingActivity.class));
+            finish();
+        }), params(0, 0, 0, 10));
         root.addView(button("Erisilebilirlik iznini ver", false, v -> openAccessibility()), params(0, 0, 0, 10));
         root.addView(button("Pil optimizasyonundan cikar", false, v -> requestBatteryExemption()), params(0, 0, 0, 10));
         root.addView(button("Bildirim ayarlarini ac (gizlemek icin)", false, v -> openNotificationSettings()), params(0, 0, 0, 10));

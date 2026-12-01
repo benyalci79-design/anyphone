@@ -36,6 +36,12 @@
             android:exported="false"
             android:theme="@style/AppTheme" />
 
+        <!-- Kurulum sihirbazi (izinler tek ekranda) -->
+        <activity
+            android:name=".OnboardingActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme" />
+
         <!-- Indirilen APK'yi kurulum ekranina paylasan saglayici -->
         <provider
             android:name=".ApkProvider"

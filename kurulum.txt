@@ -138,6 +138,14 @@ Bu bölümün tamamını ESKİ telefonda yap.
 
 4.2  ÜÇ İZNİ VER
 
+  İlk girişte KURULUM SİHİRBAZI açılır: gerekli tüm izinler tek
+  ekranda listelenir. Her satırdaki "İzin ver" düğmesine bas,
+  açılan sistem ekranında izni ver, geri dön. Durum otomatik
+  güncellenir (✅). Hepsi bitince "Bitir".
+
+  Sihirbazı daha sonra tekrar açmak için ayarlardaki
+  "Kurulum sihirbazini ac" düğmesini kullan.
+
   Uygulama açıldığında ekranda düğmeler var. Sırayla:
 
 
