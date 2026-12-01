@@ -92,6 +92,19 @@ alanı boşsa uygulama tamamen telefon içi modda çalışır.
 - Aynı anda tek izleyici
 - iOS host olamaz
 
+## Sürümleme ve otomatik derleme
+
+- Sürüm bilgisinin tek kaynağı: [`version.json`](version.json) (`versionCode`, `versionName`, APK adresleri).
+- `main` dalına her push'ta GitHub Actions (`.github/workflows/build.yml`):
+  1. `versionCode`'u bir artırır (`1.0.<code>`),
+  2. iki APK'yı derler (host + izleyici),
+  3. `v<version>` etiketiyle GitHub Release oluşturur, APK'ları ve `SHA256SUMS.txt`'i ekler,
+  4. güncellenmiş `version.json`'u depoya geri işler (`[skip ci]`).
+- APK'lara erişim: **Actions → son çalışma → artifacts** veya **Releases** sayfası.
+- Yerel derlemede sürümü elle vermek için: `./gradlew :app:assembleDebug "-PversionCode=5" "-PversionName=1.0.5"`.
+- Not: depo **özel** olduğu için Release/artifact indirmeleri GitHub oturumu ister; uygulama içi
+  otomatik güncelleme için herkese açık bir adres (public repo, kendi sunucun veya bir dosya deposu) gerekir.
+
 ## Lisans
 
 Kişisel kullanım için geliştirilmiş bir araçtır. Yalnızca kendi cihazlarında kullan.

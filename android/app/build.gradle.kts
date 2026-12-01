@@ -2,6 +2,10 @@ plugins {
     id("com.android.application")
 }
 
+// Sürüm bilgisi CI'dan -PversionCode / -PversionName ile gelir.
+val appVersionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
+val appVersionName = (project.findProperty("versionName") as String?) ?: "0.1.0"
+
 android {
     namespace = "com.ylc.anyphone"
     compileSdk = 36
@@ -10,8 +14,8 @@ android {
         applicationId = "com.ylc.anyphone"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
     }
 
     signingConfigs {
