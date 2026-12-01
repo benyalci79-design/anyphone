@@ -45,12 +45,22 @@ public class SetupActivity extends Activity {
     private EditText roomInput;
     private EditText pinInput;
     private CheckBox keepAwakeBox;
-    private CheckBox hideIconBox;
     private TextView statusView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Ayarlar ekrani sifre ile korunur; sifre yoksa ilk calistirmada belirlenir.
+        ParentAuth.authenticate(this, ok -> {
+            if (!ok) {
+                finish();
+                return;
+            }
+            startUi();
+        });
+    }
+
+    private void startUi() {
         setContentView(buildUi());
         fillFromPrefs();
         // Bildirim izni bilerek istenmez: izin verilmeyince Android 13+ kalici
@@ -108,25 +118,17 @@ public class SetupActivity extends Activity {
         keepAwakeBox.setTextSize(14);
         root.addView(keepAwakeBox, params(0, 0, 0, 18));
 
-        hideIconBox = new CheckBox(this);
-        hideIconBox.setText("Kurulum bitince simgeyi gizle");
-        hideIconBox.setTextColor(TEXT);
-        hideIconBox.setTextSize(14);
-        hideIconBox.setChecked(Prefs.get(this).getBoolean("hideIconAfterSetup", true));
-        root.addView(hideIconBox, params(0, 0, 0, 18));
-
         root.addView(button("Kaydet", false, v -> {
             savePrefs();
             toast("Kaydedildi");
             refreshStatus();
         }), params(0, 0, 0, 10));
 
+        root.addView(button("Ebeveyn sifresini degistir", false, v -> changePassword()), params(0, 0, 0, 10));
         root.addView(button("Erisilebilirlik iznini ver", false, v -> openAccessibility()), params(0, 0, 0, 10));
         root.addView(button("Pil optimizasyonundan cikar", false, v -> requestBatteryExemption()), params(0, 0, 0, 10));
         root.addView(button("Bildirim ayarlarini ac (gizlemek icin)", false, v -> openNotificationSettings()), params(0, 0, 0, 10));
         root.addView(button("Otomatik baslatma izni (ekran ustu)", false, v -> openOverlaySettings()), params(0, 0, 0, 10));
-        root.addView(button("Simgeyi gizle", false, v -> hideLauncherIcon()), params(0, 0, 0, 10));
-        root.addView(button("Simgeyi geri getir", false, v -> showLauncherIcon()), params(0, 0, 0, 10));
 
         root.addView(button("Ekran iznini ver ve baslat", true, v -> startFlow()), params(0, 0, 0, 10));
         root.addView(button("Durdur", false, v -> stopCapture()), params(0, 0, 0, 22));
@@ -210,8 +212,14 @@ public class SetupActivity extends Activity {
                 .putString("room", roomInput.getText().toString().trim())
                 .putString("pin", pinInput.getText().toString().trim())
                 .putBoolean("keepAwake", keepAwakeBox.isChecked())
-                .putBoolean("hideIconAfterSetup", hideIconBox.isChecked())
                 .apply();
+    }
+
+    /** Ebeveyn sifresini degistirir (once mevcut sifre dogrulanir). */
+    private void changePassword() {
+        ParentAuth.changePassword(this, ok -> {
+            if (ok) toast("Sifre guncellendi");
+        });
     }
 
     private void refreshStatus() {
@@ -269,21 +277,7 @@ public class SetupActivity extends Activity {
         }
     }
 
-    /** Bu uygulamanin bildirim ayarlarini acar; buradan bildirimler kapatilip tamamen gizlenebilir. */
-    /** Gizlenmis simgeyi geri getirir (uygulama icinden). */
-    private void showLauncherIcon() {
-        try {
-            ComponentName alias = new ComponentName(this, "com.ylc.anyphone.LauncherAlias");
-            getPackageManager().setComponentEnabledSetting(alias,
-                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                    android.content.pm.PackageManager.DONT_KILL_APP);
-            Prefs.get(this).edit().putBoolean("iconHidden", false).apply();
-            toast("Simge geri getirildi");
-        } catch (Exception e) {
-            toast("Yapilamadi: " + e.getMessage());
-        }
-    }
-
+    /** Bu uygulamanin bildirim ayarlarini acar. */
     private void openNotificationSettings() {
         try {
             Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
@@ -374,24 +368,7 @@ public class SetupActivity extends Activity {
         svc.putExtra(CaptureService.EXTRA_RESULT_DATA, data);
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
         else startService(svc);
-        if (hideIconBox != null && hideIconBox.isChecked()) {
-            hideLauncherIcon();
-        }
         finish();
-    }
-
-    /** Baslatici simgesini gizler; uygulama arka planda calismaya devam eder. */
-    private void hideLauncherIcon() {
-        try {
-            ComponentName alias = new ComponentName(this, "com.ylc.anyphone.LauncherAlias");
-            getPackageManager().setComponentEnabledSetting(alias,
-                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                    android.content.pm.PackageManager.DONT_KILL_APP);
-            Prefs.get(this).edit().putBoolean("iconHidden", true).apply();
-            toast("Simge gizlendi. Geri getirmek icin adb: pm enable com.ylc.anyphone/.LauncherAlias");
-        } catch (Exception e) {
-            toast("Simge gizlenemedi: " + e.getMessage());
-        }
     }
 
     private void toast(String message) {

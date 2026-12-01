@@ -120,7 +120,20 @@ Bu bölümün tamamını ESKİ telefonda yap.
    - Xiaomi "Yükle" onayı isterse onayla.
 
   3. Kurulum bitince "Aç" düğmesine bas.
-     Çekmecede "AnyPhone" simgesi görünür.
+     Çekmecede "AnyPhone" simgesi kalıcı olarak görünür.
+
+  4. Uygulama açılınca EBEVEYN ŞİFRESİ belirlemeni ister.
+
+     - En az 4 karakterlik bir şifre gir.
+     - Aynı şifreyi ikinci alana tekrar yaz.
+     - "Kaydet" düğmesine bas.
+
+     Bu şifre, uygulamanın ayarlarına girmek için her
+     açılışta sorulur. Çocuk uygulamayı açsa bile şifreyi
+     bilmeden ayarları göremez veya değiştiremez.
+
+     ÖNEMLİ: Şifreyi unutursan tek çözüm uygulamayı kaldırıp
+     yeniden kurmaktır. Şifreyi bir yere not et.
 
 
 4.2  ÜÇ İZNİ VER
@@ -204,19 +217,22 @@ Bu bölümün tamamını ESKİ telefonda yap.
   - Telefon aynı ağdaki izleyicilere açık olur.
 
 
-4.6  SİMGE HAKKINDA
+4.6  SİMGE VE ŞİFRE HAKKINDA
 
-  Simge, ayarları yapabilmen için kurulumda görünür.
-  Yayın başlayınca kendiliğinden gizlenir.
+  Uygulamanın simgesi çekmecede kalıcı olarak görünür.
+  Gizlenmez, kaldırılmaz.
 
-  Simgeyi tekrar görmek istersen (uygulamayı açmadan önce):
-      Uygulama içindeki "Simgeyi geri getir" düğmesi.
+  Uygulamaya her girişte ebeveyn şifresi sorulur.
+  Şifre yanlış girilirse uygulama kapanır.
 
-  Simge gizlendikten sonra uygulamayı açmanın yolları:
-      a) Bilgisayara bağlayıp şu komutu çalıştır:
-             adb shell pm enable com.ylc.anyphone/.LauncherAlias
-      b) Uygulamayı kaldırıp yeniden kur.
-         (İzinleri tekrar vermen gerekir.)
+  Şifre değiştirmek için:
+      Uygulamayı aç - şifreyi gir -
+      "Ebeveyn şifresini değiştir" düğmesi -
+      önce mevcut şifre, sonra yeni şifre.
+
+  Şifre unutulursa:
+      Uygulamayı kaldır, yeniden kur.
+      (İzinleri ve ayarları tekrar yapman gerekir.)
 
 
 ----------------------------------------------------------
@@ -320,11 +336,10 @@ DOKUNMA ÇALIŞMIYOR
   - Eski telefonda erişilebilirlik izni kapalı.
   - Ayarlar - Erişilebilirlik - AnyPhone - kapat, tekrar aç.
 
-UYGULAMA SİMGESİ YOK
-  - Simge gizlenmiş. Bilgisayara bağlayıp şu komutu çalıştır:
-        adb shell pm enable com.ylc.anyphone/.LauncherAlias
-  - Ya da uygulamayı kaldırıp yeniden kur.
-    İzinleri tekrar vermen gerekir.
+ŞİFRE UNUTULDU / UYGULAMA AÇILMIYOR
+  - Ebeveyn şifresi yanlış giriliyor.
+  - Şifreyi bilmiyorsan: uygulamayı kaldır, yeniden kur.
+    (İzinleri ve ayarları tekrar yapman gerekir.)
 
 YENİDEN BAŞLATINCA KENDİSİ BAŞLAMADI
   - Telefonun kilidini bir kez açman gerekir.
@@ -394,11 +409,12 @@ uygulama çalışırken açıktır.
 
 ESKİ TELEFON
   1. AnyPhone.apk kur
-  2. Erişilebilirlik izni ver
-  3. Pil muafiyeti ver
-  4. Ekran üstü izni ver
-  5. Xiaomi ise otomatik başlatma + arka plan penceresi
-  6. "Ekran iznini ver ve başlat"
+  2. Ebeveyn şifresi belirle
+  3. Erişilebilirlik izni ver
+  4. Pil muafiyeti ver
+  5. Ekran üstü izni ver
+  6. Xiaomi ise otomatik başlatma + arka plan penceresi
+  7. "Ekran iznini ver ve başlat"
 
 YENİ TELEFON
   1. AnyPhoneIzleyici.apk kur

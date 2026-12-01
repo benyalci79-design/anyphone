@@ -22,6 +22,14 @@ doğrudan konuşurlar: arada sunucu, bulut veya relay yoktur.
 
 Kurulum için: [kurulum.txt](kurulum.txt) (adım adım, düz metin) veya [SETUP.md](SETUP.md).
 
+## Ebeveyn kontrolü modeli
+
+- Host uygulamasının simgesi çekmecede **görünür** ve gizlenemez.
+- Ayarlar ekranı **ebeveyn şifresi** ile korunur: ilk açılışta belirlenir, sonraki girişlerde sorulur.
+  Şifre düz metin olarak saklanmaz; rastgele tuz + PBKDF2-HMAC-SHA256 ile türetilen özet tutulur.
+- İzleyici bağlantısı PIN ile sınırlıdır ve aynı anda tek izleyici bağlanabilir.
+- Yalnızca kendi cihazlarında veya velayetin altındaki çocuğun cihazında kullan.
+
 ## Gereksinimler
 
 - Android 8.0+ (API 26)

@@ -32,7 +32,13 @@ Kurulum sırasında iki uyarı çıkabilir:
 - *"Bilinmeyen kaynaklara izin verilmiyor"* → **Ayarlar**'a git, izni ver.
 - *Play Protect uyarısı* → **Ayrıntılar → Yine de yükle**.
 
-Kurulum bitince **Aç**'a bas. Çekmecede **AnyPhone** simgesi görünür.
+Kurulum bitince **Aç**'a bas. Çekmecede **AnyPhone** simgesi görünür ve görünür kalır.
+
+Uygulama ilk açılışta **ebeveyn şifresi** belirlemeni ister.
+En az 4 karakter gir, ikinci alana tekrar yaz, **Kaydet**.
+
+Bu şifre her girişte sorulur; çocuk uygulamayı açsa bile ayarları göremez.
+Şifreyi unutursan tek çözüm uygulamayı kaldırıp yeniden kurmaktır.
 
 ## Adım 2. Üç izni ver
 
@@ -66,7 +72,6 @@ Uygulama açıkken üstteki alanlar:
 - **Oda** → `home`
 - **PIN** → `482913`
 - **Ekranı açık tut** → işaretli
-- **Kurulum bitince simgeyi gizle** → işaretli
 
 **Kaydet**'e bas.
 
@@ -77,7 +82,7 @@ Uygulama açıkken üstteki alanlar:
 Android "AnyPhone ile kayıt veya yayınlama başlatılsın mı?" diye sorar.
 **Şimdi başlat**'a bas.
 
-Bu kadar. Yayın başladı, simge gizlendi, bildirim çıkmıyor.
+Bu kadar. Yayın başladı, bildirim çıkmıyor, simge çekmecede duruyor.
 Telefon artık aynı ağdaki izleyicilere açık.
 
 ---
@@ -152,14 +157,8 @@ Host telefonun ekranı kapalı. Ekranı aç, uyku süresini uzat.
 **Dokunma çalışmıyor**
 Erişilebilirlik izni kapalı. Ayarlar → Erişilebilirlik → AnyPhone → kapat, tekrar aç.
 
-**Uygulama simgesi yok**
-Simge gizlenmiş. Bilgisayara bağlayıp şunu çalıştır:
-
-```
-adb shell pm enable com.ylc.anyphone/.LauncherAlias
-```
-
-Ya da uygulamayı kaldırıp yeniden kur. İzinleri tekrar vermen gerekir.
+**Ebeveyn şifresini unuttum**
+Uygulamayı kaldırıp yeniden kur. İzinleri ve ayarları tekrar yapman gerekir.
 
 **Yeniden başlatınca kendisi başlamadı**
 Telefonun kilidini bir kez aç. İlk açılışta sistem şifreleme yüzünden bunu senin yapman gerekiyor.
