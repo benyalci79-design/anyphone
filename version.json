@@ -1,8 +1,8 @@
 {
-  "versionCode": 9,
-  "versionName": "1.0.9",
-  "publishedAt": "2026-12-01T08:39:05Z",
-  "apkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.9/AnyPhone-1.0.9.apk",
-  "viewerApkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.9/AnyPhoneIzleyici-1.0.9.apk",
-  "notes": "Kurulum sihirbazi: tum izinler tek ekranda, tek dokunusla ilgili sistem ekrani\n\n- OnboardingActivity: 7 adim, canli durum (✅/⬜), ilerleme sayaci\n- Ilk girisde otomatik, sonra ayarlardan acilabilir\n- Android kisiti nedeniyle her ozel izin kendi sistem ekraninda onaylanir"
+  "versionCode": 10,
+  "versionName": "1.0.10",
+  "publishedAt": "2026-12-01T09:19:20Z",
+  "apkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.10/AnyPhone-1.0.10.apk",
+  "viewerApkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.10/AnyPhoneIzleyici-1.0.10.apk",
+  "notes": "Relay modu: ayni Wi-Fi olmadan calisma\n\n- Izleyici: adres wss:// ile basliyorsa relay moduna gecer (oda + PIN)\n- Host: izleme mesajlari ve uyarilar relay uzerinden de gonderilir\n- Relay izleyicisi baglandiginda durum (gecmis/bolge/pil/yatma) gonderilir\n- server: ANYPHONE_ROOMS ortam degiskeni destegi (PIN'i depoya yazmadan)\n- render.yaml + server/Dockerfile + SETUP-RELAY.md"
 }
