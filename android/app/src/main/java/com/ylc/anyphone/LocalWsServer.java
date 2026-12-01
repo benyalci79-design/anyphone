@@ -125,11 +125,20 @@ public final class LocalWsServer extends org.java_websocket.server.WebSocketServ
     }
 
     public void sendNotice(String text) {
+        sendJsonMessage("notice", text);
+    }
+
+    /** Ebeveyne uyari (izleyici uygulama bildirim olarak gosterir). */
+    public void sendAlert(String text) {
+        sendJsonMessage("alert", text);
+    }
+
+    private void sendJsonMessage(String type, String text) {
         org.java_websocket.WebSocket v = viewer;
         if (v == null) return;
         try {
             JSONObject msg = new JSONObject();
-            msg.put("type", "notice");
+            msg.put("type", type);
             msg.put("message", text);
             v.send(msg.toString());
         } catch (Exception ignored) {

@@ -19,6 +19,9 @@ public class AdminReceiver extends DeviceAdminReceiver {
     @Override
     public CharSequence onDisableRequested(Context context, Intent intent) {
         Log.i(TAG, "yonetici devre disi birakilmak isteniyor");
+        // Kaldirma girisimi sayilir: ebeveyne haber ver.
+        Alerts.notifyParent(context,
+                "AnyPhone: cihaz yoneticisi devre disi birakilmak isteniyor (kaldirma girisimi olabilir).");
         return "AnyPhone ebeveyn kontrolü için etkinleştirildi.\n\n"
                 + "Devre dışı bırakırsan cihazın uzaktan izlenmesi durur ve uygulama "
                 + "kaldırılabilir hale gelir. Bu işlemi yalnızca ebeveyn yapmalıdır.";

@@ -27,9 +27,14 @@ public final class ParentAuth {
 
     private static final String PREF_HASH = "parentHash";
     private static final String PREF_SALT = "parentSalt";
+    private static final String PREF_FAILS = "authFailCount";
+    private static final String PREF_LOCK = "authLockUntil";
     private static final int ITERATIONS = 100_000;
     private static final int KEY_LENGTH = 256;
     private static final int MIN_LENGTH = 4;
+    private static final int LOCK_AFTER_FAILS = 3;
+    private static final long LOCK_MS = 30_000;
+    private static final int ALERT_AFTER_FAILS = 5;
 
     public interface Callback {
         void onResult(boolean authenticated);
@@ -43,6 +48,10 @@ public final class ParentAuth {
 
     /** Ayarlar ekranini acmadan once sifre sorar (ilk calistirmada sifre belirletir). */
     public static void authenticate(Activity activity, Callback callback) {
+        if (lockRemainingMs(activity) > 0) {
+            showLockDialog(activity, callback);
+            return;
+        }
         if (!isConfigured(activity)) {
             askNewPassword(activity, true, callback);
         } else {
@@ -68,6 +77,11 @@ public final class ParentAuth {
     }
 
     private static void askExistingPassword(Activity activity, String title, Callback callback) {
+        if (lockRemainingMs(activity) > 0) {
+            showLockDialog(activity, callback);
+            return;
+        }
+
         EditText input = passwordField(activity, "Sifre");
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(title)
@@ -82,12 +96,76 @@ public final class ParentAuth {
                 .setOnClickListener(v -> {
                     String pw = input.getText().toString();
                     if (verify(activity, pw)) {
+                        resetFailures(activity);
                         dialog.dismiss();
                         callback.onResult(true);
+                        return;
+                    }
+                    registerFailure(activity);
+                    if (lockRemainingMs(activity) > 0) {
+                        dialog.dismiss();
+                        showLockDialog(activity, callback);
                     } else {
-                        input.setError("Sifre hatali");
+                        int fails = Prefs.get(activity).getInt(PREF_FAILS, 0);
+                        input.setError("Sifre hatali (" + fails + ". deneme)");
                     }
                 }));
+        dialog.show();
+    }
+
+    // ---- yanlis deneme sayaci -------------------------------------------------
+
+    public static long lockRemainingMs(Context c) {
+        long until = Prefs.get(c).getLong(PREF_LOCK, 0);
+        return Math.max(0, until - System.currentTimeMillis());
+    }
+
+    private static void registerFailure(Context c) {
+        int fails = Prefs.get(c).getInt(PREF_FAILS, 0) + 1;
+        android.content.SharedPreferences.Editor e = Prefs.get(c).edit().putInt(PREF_FAILS, fails);
+        if (fails % LOCK_AFTER_FAILS == 0) {
+            e.putLong(PREF_LOCK, System.currentTimeMillis() + LOCK_MS);
+        }
+        e.apply();
+
+        if (fails == ALERT_AFTER_FAILS) {
+            Alerts.notifyParent(c, "AnyPhone: ebeveyn sifresi " + fails
+                    + " kez yanlis girildi. Cihazi kontrol et.");
+        }
+    }
+
+    private static void resetFailures(Context c) {
+        Prefs.get(c).edit().putInt(PREF_FAILS, 0).putLong(PREF_LOCK, 0).apply();
+    }
+
+    /** Kilitliyken geri sayim gosterir; sure bitince tekrar sifre sorar. */
+    private static void showLockDialog(Activity activity, Callback callback) {
+        AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle("Cok fazla yanlis deneme")
+                .setMessage("Bekleyin…")
+                .setCancelable(false)
+                .setPositiveButton("Tamam", null)
+                .create();
+
+        dialog.setOnShowListener(d -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+            android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+            Runnable tick = new Runnable() {
+                @Override
+                public void run() {
+                    long remain = lockRemainingMs(activity);
+                    if (remain <= 0) {
+                        dialog.dismiss();
+                        askPassword(activity, callback);
+                        return;
+                    }
+                    dialog.setMessage("Cok fazla yanlis deneme. "
+                            + ((remain + 999) / 1000) + " saniye sonra tekrar deneyin.");
+                    h.postDelayed(this, 500);
+                }
+            };
+            h.post(tick);
+        });
         dialog.show();
     }
 

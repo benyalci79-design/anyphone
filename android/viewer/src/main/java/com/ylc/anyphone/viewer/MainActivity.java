@@ -1,13 +1,19 @@
 package com.ylc.anyphone.viewer;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.net.nsd.NsdManager;
 import android.net.nsd.NsdServiceInfo;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -92,6 +98,12 @@ public class MainActivity extends Activity {
         decoder = new PlayerDecoder(msg -> main.post(() -> status("decoder: " + msg)));
         setContentView(buildUi());
         startDiscovery();
+
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+        }
     }
 
     // ---- arayuz -------------------------------------------------------------
@@ -220,6 +232,32 @@ public class MainActivity extends Activity {
         Log.i(TAG, text);
     }
 
+    /** Host'tan gelen uyari: sistem bildirimi + ekran uyarisi. */
+    private void notifyAlert(String text) {
+        status("⚠ " + text);
+        Toast.makeText(this, text, Toast.LENGTH_LONG).show();
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel ch = new NotificationChannel("alerts", "AnyPhone uyarilari",
+                        NotificationManager.IMPORTANCE_HIGH);
+                nm.createNotificationChannel(ch);
+            }
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                    ? new Notification.Builder(this, "alerts")
+                    : new Notification.Builder(this);
+            b.setSmallIcon(android.R.drawable.stat_notify_error)
+                    .setContentTitle("AnyPhone uyarisi")
+                    .setContentText(text)
+                    .setStyle(new Notification.BigTextStyle().bigText(text))
+                    .setAutoCancel(true);
+            nm.notify(1001, b.build());
+        } catch (Exception e) {
+            Log.w(TAG, "bildirim gosterilemedi: " + e.getMessage());
+        }
+    }
+
     // ---- baglanti -----------------------------------------------------------
 
     private void connect() {
@@ -292,6 +330,9 @@ public class MainActivity extends Activity {
                 });
             } else if ("notice".equals(type)) {
                 main.post(() -> status(msg.optString("message")));
+            } else if ("alert".equals(type)) {
+                String alertText = msg.optString("message");
+                main.post(() -> notifyAlert(alertText));
             }
         } catch (Exception e) {
             Log.w(TAG, "metin: " + e.getMessage());

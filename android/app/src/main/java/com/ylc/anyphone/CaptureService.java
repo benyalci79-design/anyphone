@@ -42,6 +42,21 @@ public final class CaptureService extends Service
 
     private static volatile boolean running;
 
+    /** Aktif yerel sunucu (uyari gondermek icin statik erisim). */
+    private static volatile LocalWsServer CURRENT_SERVER;
+
+    /** Bagli izleyiciye uyari gonderir; izleyici yoksa false doner. */
+    public static boolean sendAlert(String message) {
+        LocalWsServer s = CURRENT_SERVER;
+        if (s == null || !s.hasViewer()) return false;
+        try {
+            s.sendAlert(message);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     /** Ekran izni penceresinin otomatik onaylanmasi icin kisa sureli pencere. */
     private static final java.util.concurrent.atomic.AtomicLong CONSENT_ARMED_UNTIL =
             new java.util.concurrent.atomic.AtomicLong(0);
@@ -281,6 +296,7 @@ public final class CaptureService extends Service
         try {
             localServer = new LocalWsServer(LOCAL_PORT, Prefs.pin(this), this);
             localServer.start();
+            CURRENT_SERVER = localServer;
             nsd = new NsdAdvertiser();
             nsd.register(this, LOCAL_PORT);
             Log.i(TAG, "yerel sunucu baslatildi: port " + LOCAL_PORT);
@@ -291,6 +307,7 @@ public final class CaptureService extends Service
     }
 
     private void stopLocalServer() {
+        CURRENT_SERVER = null;
         LocalWsServer s = localServer;
         localServer = null;
         if (s != null) s.stopServer();
@@ -313,6 +330,8 @@ public final class CaptureService extends Service
             if (encoder != null) encoder.requestKeyFrame();
             updateNotification();
             notifyIfNoAccessibility(localServer);
+            // Baglanti kurulduysa bekleyen uyariyi ilet
+            Alerts.flushPending(this);
         });
     }
 
