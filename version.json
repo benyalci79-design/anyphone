@@ -1,8 +1,8 @@
 {
-  "versionCode": 3,
-  "versionName": "1.0.3",
-  "publishedAt": "2026-12-01T08:00:03Z",
-  "apkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.3/AnyPhone-1.0.3.apk",
-  "viewerApkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.3/AnyPhoneIzleyici-1.0.3.apk",
-  "notes": "Uygulama ici guncelleme: surum kontrolu, zorunlu guncelleme ekrani, arka plan indirme\n\n- version.json (public repo) uzerinden surum kontrolu\n- Guncelleme varsa ayar ekrani yerine UpdateActivity acilir (indirme cubugu + kurulum)\n- Hedef cihazda APK arka planda indirilir\n- ApkProvider ile kurulum ekranina dosya paylasimi\n- REQUEST_INSTALL_PACKAGES izni"
+  "versionCode": 4,
+  "versionName": "1.0.4",
+  "publishedAt": "2026-12-01T08:05:45Z",
+  "apkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.4/AnyPhone-1.0.4.apk",
+  "viewerApkUrl": "https://github.com/benyalci79-design/anyphone/releases/download/v1.0.4/AnyPhoneIzleyici-1.0.4.apk",
+  "notes": "Cihaz yoneticisi: kaldirmayi zorlastirma ve devre disi uyarisi"
 }
