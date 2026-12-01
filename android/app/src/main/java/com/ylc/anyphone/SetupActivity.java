@@ -3,6 +3,7 @@ package com.ylc.anyphone;
 import android.Manifest;
 import android.app.Activity;
 import android.app.NotificationManager;
+import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -140,6 +141,7 @@ public class SetupActivity extends Activity {
         root.addView(button("Pil optimizasyonundan cikar", false, v -> requestBatteryExemption()), params(0, 0, 0, 10));
         root.addView(button("Bildirim ayarlarini ac (gizlemek icin)", false, v -> openNotificationSettings()), params(0, 0, 0, 10));
         root.addView(button("Otomatik baslatma izni (ekran ustu)", false, v -> openOverlaySettings()), params(0, 0, 0, 10));
+        root.addView(button("Cihaz yoneticisi etkinlestir (kaldirmayi zorlastirir)", false, v -> activateAdmin()), params(0, 0, 0, 10));
 
         root.addView(button("Ekran iznini ver ve baslat", true, v -> startFlow()), params(0, 0, 0, 10));
         root.addView(button("Durdur", false, v -> stopCapture()), params(0, 0, 0, 22));
@@ -245,6 +247,7 @@ public class SetupActivity extends Activity {
         sb.append("Ekran paylasimi  : ").append(capture ? "CALISIYOR" : "DURDU").append('\n');
         sb.append("Bildirimler     : ").append(notificationsEnabled() ? "ACIK" : "KAPALI (gizli)").append('\n');
         sb.append("Oto. baslatma   : ").append(overlayGranted() ? "ACIK" : "KAPALI").append('\n');
+        sb.append("Cihaz yoneticisi: ").append(isAdminActive() ? "ACIK (kaldirma kilitli)" : "KAPALI").append('\n');
         sb.append("Sunucu          : ").append(serverInput.getText().toString().trim()).append('\n');
         sb.append("Oda / PIN       : ").append(room).append(" / ")
                 .append(pin.isEmpty() ? "(bos!)" : "******").append('\n');
@@ -311,6 +314,27 @@ public class SetupActivity extends Activity {
 
     private boolean overlayGranted() {
         return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this);
+    }
+
+    /** Cihaz yoneticisi etkin mi? Etkinken uygulama dogrudan kaldirilamaz. */
+    private boolean isAdminActive() {
+        DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE);
+        return dpm != null && dpm.isAdminActive(new ComponentName(this, AdminReceiver.class));
+    }
+
+    /** Cihaz yoneticisini etkinlestirir: kaldirma icin once devre disi birakmak gerekir. */
+    private void activateAdmin() {
+        try {
+            ComponentName cn = new ComponentName(this, AdminReceiver.class);
+            Intent i = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
+            i.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, cn);
+            i.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                    "Çocuğun cihazında uygulamanın izinsiz kaldırılmasını zorlaştırır. "
+                            + "Devre dışı bırakmak için cihaz yöneticisi ekranından çıkarmak gerekir.");
+            startActivity(i);
+        } catch (Exception e) {
+            toast("Cihaz yöneticisi açılamadı: " + e.getMessage());
+        }
     }
 
     /** Acilista arka plandan ekran acabilmek icin "ekran ustunde goster" izni. */
