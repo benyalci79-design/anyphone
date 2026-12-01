@@ -159,11 +159,22 @@ public class OnboardingActivity extends Activity {
         if (auto) done++;
         if (bat) done++;
         stepsBox.addView(manualRow(
-                "Otomatik başlatma (MIUI/HyperOS)", PREF_MANUAL_AUTOSTART,
-                this::openMiuiAutostart));
+                "Arka planda başlatma izni (üreticiye özel)", PREF_MANUAL_AUTOSTART,
+                this::openAutostartSettings));
         stepsBox.addView(manualRow(
-                "Pil tasarrufu: kısıtlama yok (MIUI)", PREF_MANUAL_BATTERY,
-                this::openAppBatterySettings));
+                "Pil tasarrufu kısıtlamasını kaldır", PREF_MANUAL_BATTERY,
+                this::openBatterySettings));
+
+        TextView brandHint = new TextView(this);
+        brandHint.setText("Markaya göre:\n"
+                + "• Xiaomi/HyperOS: Güvenlik → Otomatik başlatma → AnyPhone açık\n"
+                + "• Samsung: Cihaz bakımı → Pil → Arka plan kullanım sınırları → AnyPhone = Kısıtlanmamış\n"
+                + "• Samsung: Cihaz bakımı → Otomatik optimizasyon → 'Otomatik yeniden başlat' kapalı\n"
+                + "• Diğer: Ayarlar → Uygulamalar → AnyPhone → Pil → Kısıtlanmamış");
+        brandHint.setTextColor(0xFF6E7F91);
+        brandHint.setTextSize(11);
+        brandHint.setPadding(0, dp(10), 0, 0);
+        stepsBox.addView(brandHint);
 
         progress.setText(done + " / " + (names.length + 2) + " tamam");
     }
@@ -243,6 +254,61 @@ public class OnboardingActivity extends Activity {
                     "com.miui.permcenter.autostart.AutoStartManagementActivity"));
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
+        } catch (Exception e) {
+            openAppDetails();
+        }
+    }
+
+    private static boolean isMiui() {
+        String m = Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.toLowerCase();
+        return m.contains("xiaomi") || m.contains("redmi") || m.contains("poco");
+    }
+
+    /** Verilen bilesen acilabiliyorsa acar. */
+    private boolean tryOpen(String pkg, String cls) {
+        try {
+            Intent i = new Intent();
+            i.setComponent(new ComponentName(pkg, cls));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /**
+     * Marka bazli "arka planda baslatma" ekranlari.
+     * Bulunamazsa uygulama bilgisi ekranina duser.
+     */
+    private void openAutostartSettings() {
+        String[][] targets = new String[][]{
+                {"com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
+                {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+                {"com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity"},
+                {"com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
+                {"com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"},
+                {"com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"},
+                {"com.samsung.android.lool", "com.samsung.android.lool.activity.BatteryActivity"},
+                {"com.oneplus.security", "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity"}
+        };
+        for (String[] t : targets) {
+            if (tryOpen(t[0], t[1])) return;
+        }
+        openAppDetails();
+    }
+
+    /** Markaya gore pil kisitlamasi ayari. */
+    private void openBatterySettings() {
+        if (isMiui()) {
+            openAppDetails();
+            return;
+        }
+        if (tryOpen("com.samsung.android.lool", "com.samsung.android.lool.activity.BatteryActivity")) {
+            return;
+        }
+        try {
+            startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
         } catch (Exception e) {
             openAppDetails();
         }

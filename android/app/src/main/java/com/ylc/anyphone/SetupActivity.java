@@ -151,8 +151,8 @@ public class SetupActivity extends Activity {
         root.addView(button("Pil optimizasyonundan cikar", false, v -> requestBatteryExemption()), params(0, 0, 0, 10));
         root.addView(button("Bildirim ayarlarini ac (gizlemek icin)", false, v -> openNotificationSettings()), params(0, 0, 0, 10));
         root.addView(button("Otomatik baslatma izni (ekran ustu)", false, v -> openOverlaySettings()), params(0, 0, 0, 10));
-        root.addView(button("MIUI otomatik baslatma ekrani", false, v -> openMiuiAutostart()), params(0, 0, 0, 10));
-        root.addView(button("MIUI pil tasarrufu ayari", false, v -> openAppBatterySettings()), params(0, 0, 0, 10));
+        root.addView(button("Otomatik baslatma ayari (arka plan)", false, v -> openMiuiAutostart()), params(0, 0, 0, 10));
+        root.addView(button("Pil tasarrufu ayari", false, v -> openAppBatterySettings()), params(0, 0, 0, 10));
         root.addView(button("Cihaz yoneticisi etkinlestir (kaldirmayi zorlastirir)", false, v -> activateAdmin()), params(0, 0, 0, 10));
         root.addView(button("Konum iznini ver (paylasim icin)", false, v -> requestLocationPermission()), params(0, 0, 0, 10));
         root.addView(button("Ekran suresi izni ver (kullanim erisimi)", false, v -> openUsageAccess()), params(0, 0, 0, 10));
@@ -332,26 +332,49 @@ public class SetupActivity extends Activity {
         return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this);
     }
 
-    /** MIUI otomatik baslatma ekranini acar. */
+    /** Marka bazli arka plan baslatma ekrani; bulunamazsa uygulama bilgisi. */
     private void openMiuiAutostart() {
-        try {
-            Intent i = new Intent();
-            i.setComponent(new ComponentName("com.miui.securitycenter",
-                    "com.miui.permcenter.autostart.AutoStartManagementActivity"));
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(i);
-        } catch (Exception e) {
+        String[][] targets = new String[][]{
+                {"com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
+                {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+                {"com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity"},
+                {"com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
+                {"com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"},
+                {"com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"},
+                {"com.samsung.android.lool", "com.samsung.android.lool.activity.BatteryActivity"},
+                {"com.oneplus.security", "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity"}
+        };
+        for (String[] t : targets) {
             try {
-                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.parse("package:" + getPackageName())));
+                Intent i = new Intent();
+                i.setComponent(new ComponentName(t[0], t[1]));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return;
             } catch (Exception ignored) {
-                toast("Otomatik baslatma ekrani acilamadi");
+                // sonraki hedefi dene
             }
+        }
+        try {
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getPackageName())));
+        } catch (Exception ignored) {
+            toast("Otomatik baslatma ekrani acilamadi");
         }
     }
 
-    /** Uygulama bilgisi ekranini acar (pil tasarrufu ayari icin). */
+    /** Pil kisitlamasi ayari: MIUI'de uygulama bilgisi, digerlerinde sistem listesi. */
     private void openAppBatterySettings() {
+        String m = Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.toLowerCase();
+        boolean miui = m.contains("xiaomi") || m.contains("redmi") || m.contains("poco");
+        if (!miui) {
+            try {
+                startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+                return;
+            } catch (Exception ignored) {
+                // asagidaki genel yola dus
+            }
+        }
         try {
             startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     Uri.parse("package:" + getPackageName())));
